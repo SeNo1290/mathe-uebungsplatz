@@ -93,32 +93,29 @@
   add({ grade: 5, ch: 'RN', sub: 2, name: 'Schriftlich multiplizieren', gen: function (r) {
     var a = r.int(102, 899), b = r.int(12, 98);
     if (b % 10 === 0) b += 3;
-    var res = a * b, head = a + '·' + b, sb = String(b);
-    var rows = [{ s: head, end: head.length - 1 }];
-    for (var i = 0; i < sb.length; i++) rows.push({ s: String(a * +sb[i]), end: String(a).length + 1 + i });
-    rows.push({ s: String(res), end: head.length - 1, line: true });
+    var res = a * b, sb = String(b);
     return {
       text: 'Rechne schriftlich in deinem Heft und trage das Ergebnis ein.',
       lines: [L(I.n(a), I.o('·'), I.n(b), I.o('='), I.s())],
       answer: intAns(res),
       hints: ['Multipliziere ' + a + ' zuerst mit ' + sb[0] + ' und dann mit ' + sb[1] + '.',
         'Schreibe jedes Teilergebnis so, dass es unter der Ziffer endet, mit der du gerade malnimmst. Addiere am Ende die Teilergebnisse.'],
-      solution: [{ text: 'Teilergebnisse ' + a + ' · ' + sb[0] + ' = ' + fi(a * +sb[0]) + ' und ' + a + ' · ' + sb[1] + ' = ' + fi(a * +sb[1]) + ', dann addieren:', col: { rows: rows } },
+      solution: [{ text: 'Teilergebnisse ' + a + ' · ' + sb[0] + ' = ' + fi(a * +sb[0]) + ' und ' + a + ' · ' + sb[1] + ' = ' + fi(a * +sb[1]) + ', dann addieren:', col: MU.mulCol(a, b) },
         { text: '', lines: [L(I.n(a), I.o('·'), I.n(b), I.o('='), I.n(res))] }],
       params: {}
     };
   } });
 
   add({ grade: 5, ch: 'RN', sub: 3, name: 'Schriftlich dividieren', gen: function (r) {
-    var d = r.bool() ? r.int(2, 9) : r.int(11, 25), q = r.int(105, 999), a = q * d;
+    var d = r.bool() ? r.int(2, 9) : r.int(11, 25), q = r.int(105, 999), a = q * d, col = MU.longDivCol(a, d);
     return {
       text: 'Rechne schriftlich in deinem Heft und trage das Ergebnis ein. Die Rechnung geht ohne Rest auf.',
       lines: [L(I.n(a), I.o(':'), I.n(d), I.o('='), I.s())],
       answer: intAns(q),
       hints: ['Beginne links: Wie oft passt ' + d + ' in die ersten Ziffern von ' + fi(a) + '?',
         'Schreibe nach jedem Schritt den Rest auf, hole die nächste Ziffer herunter und teile weiter. Zur Probe: Ergebnis · ' + d + ' muss ' + fi(a) + ' ergeben.'],
-      solution: [{ text: 'Schrittweise teilen ergibt ' + fi(q) + '. Probe:', lines: [L(I.n(q), I.o('·'), I.n(d), I.o('='), I.n(a))] },
-        { text: '', lines: [L(I.n(a), I.o(':'), I.n(d), I.o('='), I.n(q))] }],
+      solution: [{ text: 'Beginne links: ' + (col.first.length > 1 ? d + ' passt in ' + col.first.slice(0, -1) + ' noch nicht, aber in ' + col.first + '.' : d + ' passt in ' + col.first + '.') + ' Ziehe jeweils ab, hole die nächste Ziffer herunter und teile weiter, bis nichts übrig bleibt:', col: col },
+        { text: 'Probe:', lines: [L(I.n(q), I.o('·'), I.n(d), I.o('='), I.n(a))] }],
       params: {}
     };
   } });
@@ -338,24 +335,26 @@
   } });
 
   add({ grade: 5, ch: 'GZ', sub: 3, name: 'Temperaturen', gen: function (r) {
-    var a, res, text, line, b;
+    var a, res, text, line, b, how;
     if (r.bool()) {
       a = r.int(-15, -1); b = r.int(a + 2, 15);
       res = b - a;
       text = 'Am Morgen sind es ' + fi(a) + ' °C, am Mittag ' + fi(b) + ' °C. Um wie viel Grad ist es wärmer geworden?';
       line = L(I.z(b), I.o('−'), I.z(a), I.o('='), I.n(res));
+      how = 'Den Unterschied berechnest du mit „später minus früher“. Minus eine negative Zahl ist dasselbe wie plus ihren Betrag:';
     } else {
       a = r.int(-12, 10); b = r.int(3, 18); res = a - b;
       if (res >= 0) { a = r.int(-5, 2); res = a - b; }
       text = 'Am Abend sind es ' + fi(a) + ' °C. In der Nacht fällt die Temperatur um ' + b + ' Grad. Wie viel Grad sind es dann?';
       line = L(I.z(a), I.o('−'), I.n(b), I.o('='), I.zr(res));
+      how = 'Die Temperatur fällt, also ziehst du ' + b + ' ab. Dabei gehst du auf dem Thermometer unter die 0:';
     }
     return {
       text: text,
       lines: [L(I.s(), I.u('°C'))],
       answer: intAns(res, true),
       hints: ['Zeichne dir ein Thermometer oder eine Zahlengerade.', 'Rechne in Schritten: Zuerst bis 0, dann über die 0 hinaus. Für ein negatives Ergebnis tippe auf das Vorzeichen-Kästchen.'],
-      solution: [{ text: '', lines: [L(line, I.u('°C'))] }],
+      solution: [{ text: how, lines: [L(line, I.u('°C'))] }],
       params: {}
     };
   } });
@@ -406,25 +405,27 @@
       answer: intAns(T[0] - a),
       hints: ['Ein ' + T[1].replace('einem ', '').replace('rechten', 'rechter').replace('gestreckten', 'gestreckter') + ' hat ' + T[0] + '°.',
         'Rechne ' + T[0] + '° − ' + a + '°.'],
-      solution: [{ text: '', lines: [L(I.x('β'), I.o('='), I.n(T[0]), I.u('°'), I.o('−'), I.n(a), I.u('°'), I.o('='), I.n(T[0] - a), I.u('°'))] }],
+      solution: [{ text: 'β ist der Rest, der α zu ' + T[0] + '° ergänzt. Also rechnest du ' + T[0] + '° minus α:', lines: [L(I.x('β'), I.o('='), I.n(T[0]), I.u('°'), I.o('−'), I.n(a), I.u('°'), I.o('='), I.n(T[0] - a), I.u('°'))] }],
       params: { total: T[0], a: a }
     };
   } });
 
   add({ grade: 5, ch: 'GG', sub: 3, name: 'Winkel an der Uhr', gen: function (r) {
-    var res, text, line, hints;
+    var res, text, line, hints, how;
     if (r.bool()) {
       var m = 5 * r.int(1, 11); res = 6 * m;
       text = 'Um welchen Winkel dreht sich der Minutenzeiger einer Uhr in ' + m + ' Minuten?';
       line = L(I.n(m), I.o('·'), I.n(6), I.u('°'), I.o('='), I.n(res), I.u('°'));
+      how = 'Der Minutenzeiger dreht sich in 60 Minuten um 360°, in einer Minute also um 6°:';
       hints = ['In 60 Minuten dreht sich der Minutenzeiger einmal ganz herum, also um 360°.', 'In einer Minute sind das 360° : 60 = 6°.'];
     } else {
       var h = r.int(1, 11); res = 30 * h;
       text = 'Um welchen Winkel dreht sich der Stundenzeiger einer Uhr in ' + h + (h === 1 ? ' Stunde' : ' Stunden') + '?';
       line = L(I.n(h), I.o('·'), I.n(30), I.u('°'), I.o('='), I.n(res), I.u('°'));
+      how = 'Der Stundenzeiger dreht sich in 12 Stunden um 360°, in einer Stunde also um 30°:';
       hints = ['In 12 Stunden dreht sich der Stundenzeiger einmal ganz herum, also um 360°.', 'In einer Stunde sind das 360° : 12 = 30°.'];
     }
-    return { text: text, lines: [L(I.s(), I.u('°'))], answer: intAns(res), hints: hints, solution: [{ text: '', lines: [line] }], params: {} };
+    return { text: text, lines: [L(I.s(), I.u('°'))], answer: intAns(res), hints: hints, solution: [{ text: how, lines: [line] }], params: {} };
   } });
 
   /* ================= Größen, Flächen und Körper ================= */
@@ -480,7 +481,7 @@
       answer: intAns(res),
       hints: [area ? 'Flächeninhalt des Rechtecks: A = Länge · Breite.' : 'Der Umfang ist die Länge des Randes: u = 2 · Länge + 2 · Breite.',
         area ? 'Die Einheit beim Flächeninhalt ist ' + unit + '².' : 'Rechne 2 · ' + a + ' ' + unit + ' + 2 · ' + b + ' ' + unit + '.'],
-      solution: [{ text: '', lines: area ? [L(I.x('A'), I.o('='), I.n(a), I.u(unit), I.o('·'), I.n(b), I.u(unit), I.o('='), I.n(res), I.u(unit + '²'))] :
+      solution: [{ text: area ? 'Flächeninhalt = Länge · Breite:' : 'Umfang = alle vier Seiten zusammen, also 2 · Länge + 2 · Breite:', lines: area ? [L(I.x('A'), I.o('='), I.n(a), I.u(unit), I.o('·'), I.n(b), I.u(unit), I.o('='), I.n(res), I.u(unit + '²'))] :
         [L(I.x('u'), I.o('='), I.n(2), I.o('·'), I.n(a), I.u(unit), I.o('+'), I.n(2), I.o('·'), I.n(b), I.u(unit)), L(I.o('='), I.n(res), I.u(unit))] }],
       params: { a: a, b: b, area: area }
     };
@@ -494,7 +495,7 @@
       lines: [L(I.x('V'), I.o('='), I.s(), I.u(unit + '³'))],
       answer: intAns(res),
       hints: ['Volumen des Quaders: V = Länge · Breite · Höhe.', 'Rechne zuerst ' + a + ' · ' + b + ' = ' + a * b + ' und nimm das Ergebnis mal ' + c + '.'],
-      solution: [{ text: '', lines: [L(I.x('V'), I.o('='), I.n(a), I.o('·'), I.n(b), I.o('·'), I.n(c), I.u(unit + '³'), I.o('='), I.n(res), I.u(unit + '³'))] }],
+      solution: [{ text: 'Volumen = Länge · Breite · Höhe:', lines: [L(I.x('V'), I.o('='), I.n(a), I.o('·'), I.n(b), I.o('·'), I.n(c), I.u(unit + '³'), I.o('='), I.n(res), I.u(unit + '³'))] }],
       params: { a: a, b: b, c: c }
     };
   } });

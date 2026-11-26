@@ -83,5 +83,13 @@ eq(a.patterns.map(p => [p.key, p.count]), [['ziffer', 2]], 'Muster ab 2');
 a = MU.analyze([1, 2, 3].map(() => e('A', 'falsch', 0, { rating: 'leicht' })).concat([1, 2].map(() => e('A', 'richtig', 0, { rating: 'schwer' }))));
 eq(a.self.map(s => s.key), ['zu-gut'], 'Selbsteinschätzung');
 
+// 4) Lernstand fürs Kind: fehlerfreie Themen mit wenigen Aufgaben werden gelobt, nicht als „zu wenige“ gelistet
+a = MU.analyze([e('A', 'richtig', 0), e('A', 'richtig', 1), e('B', 'richtig', 0), e('B', 'falsch', 0), e('C', 'uebersprungen', 0), e('C', 'falsch', 0)]);
+let kv = MU.kidView(a);
+eq(kv.good.map(g => [g.name, g.text]), [['A', '2 von 2 richtig']], 'Das lief schon gut');
+eq(kv.few, ['B'], 'zu wenige ohne gelobte und ohne auffällige');
+eq(kv.next.map(n => n.name), ['C'], 'auffällig bleibt in der Übeliste');
+eq(MU.fewText(kv.few), 'Noch zu wenige Aufgaben für eine Einschätzung: B. Ab 4 Aufgaben pro Thema gibt es eine.', 'Text zu wenige');
+
 console.log(`${checks} Prüfungen, ${fails} Fehler.`);
 process.exit(fails ? 1 : 0);

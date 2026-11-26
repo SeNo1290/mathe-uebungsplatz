@@ -206,18 +206,25 @@
   MU.renderColumn = function (col) {
     var sheet = doc.createElement('div'); sheet.className = 'sheet';
     var grid = doc.createElement('div'); grid.className = 'math'; sheet.appendChild(grid);
+    // Ein Komma belegt kein eigenes Kästchen, es sitzt auf der Linie hinter der Ziffer davor.
+    var rows = col.rows.map(function (r) {
+      var cs = [];
+      for (var j = 0; j < r.s.length; j++) { if (r.s[j] === ',' && cs.length) cs[cs.length - 1].comma = true; else cs.push({ ch: r.s[j] }); }
+      return { cs: cs, end: r.end, line: r.line };
+    });
     var W = col.width || 0;
-    col.rows.forEach(function (r) { W = Math.max(W, (r.end !== undefined ? r.end : r.s.length - 1) + 1); });
-    col.rows.forEach(function (r, i) {
-      var end = r.end !== undefined ? r.end : W - 1, start = end - r.s.length + 1, map = {};
-      if (r.line) for (var k = 0; k < W; k++) map[k] = cell(grid, 2 + k, 2 + i, 'rule');
-      for (var j = 0; j < r.s.length; j++) {
-        var ch = r.s[j], c = map[start + j];
-        if (c) { c.textContent = ch; if (/[+−·]/.test(ch)) c.classList.add('op'); }
-        else cell(grid, 2 + start + j, 2 + i, /[+−·]/.test(ch) ? 'op' : '', esc(ch));
+    rows.forEach(function (r) { W = Math.max(W, (r.end !== undefined ? r.end : r.cs.length - 1) + 1); });
+    rows.forEach(function (r, i) {
+      var end = r.end !== undefined ? r.end : W - 1, start = end - r.cs.length + 1, map = {};
+      // line: true = Strich über die ganze Breite, [von, bis] = nur über diesen Spalten
+      if (r.line) for (var k = r.line === true ? 0 : r.line[0]; k <= (r.line === true ? W - 1 : r.line[1]); k++) map[k] = cell(grid, 2 + k, 2 + i, 'rule');
+      for (var j = 0; j < r.cs.length; j++) {
+        var ch = r.cs[j].ch, c = map[start + j], cls = (/[+−·:=]/.test(ch) ? 'op' : '') + (r.cs[j].comma ? ' comma' : '');
+        if (c) { c.textContent = ch; if (cls.trim()) cls.trim().split(' ').forEach(function (x) { c.classList.add(x); }); }
+        else cell(grid, 2 + start + j, 2 + i, cls.trim(), esc(ch));
       }
     });
-    grid.style.gridTemplateRows = 'repeat(' + (col.rows.length + 3) + ', var(--k))';
+    grid.style.gridTemplateRows = 'repeat(' + (rows.length + 3) + ', var(--k))';
     grid.style.gridTemplateColumns = 'repeat(' + (W + 3) + ', var(--k))';
     return sheet;
   };

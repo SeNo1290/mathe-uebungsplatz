@@ -96,7 +96,7 @@
       answer: fracAns(res),
       hints: [b.isInt() ? 'Einen Bruch mit einer natürlichen Zahl multiplizierst du, indem du nur den Zähler malnimmst.' : 'Zähler mal Zähler und Nenner mal Nenner.',
         'Du kannst vor dem Ausrechnen kürzen. Das macht die Zahlen kleiner.'],
-      solution: [{ text: '', lines: lines }],
+      solution: [{ text: b.isInt() ? 'Den Zähler mit ' + b.n + ' malnehmen, der Nenner bleibt:' : 'Zähler mal Zähler und Nenner mal Nenner:', lines: lines }],
       params: {}
     };
   } });
@@ -245,12 +245,15 @@
     if (!plus && b.cmp(a) > 0) { var t = a; a = b; b = t; }
     if (!plus && a.eq(b)) a = a.add(1);
     var res = plus ? a.add(b) : a.sub(b), op = plus ? '+' : '−';
+    var pm = Math.max(MU.decPlaces(a), MU.decPlaces(b));
+    var cl = function (x) { return MU.plainDec(x, pm).replace(',', '').length; }, wd = 1 + Math.max(cl(a), cl(b) + 1, cl(res));
     return {
       text: 'Rechne schriftlich in deinem Heft und trage das Ergebnis ein.',
       lines: [L(I.d(a), I.o(op), I.d(b), I.o('='), I.s())],
       answer: decAns(res),
       hints: ['Schreibe die Zahlen so untereinander, dass Komma unter Komma steht.', 'Fülle fehlende Nachkommastellen mit Nullen auf, z. B. ' + fd(a) + ' = ' + fd(a, Math.max(MU.decPlaces(a), MU.decPlaces(b))) + '.'],
-      solution: [{ text: 'Komma unter Komma:', lines: [L(I.d(a), I.o(op), I.d(b), I.o('='), I.d(res))] }],
+      solution: [{ text: 'Komma unter Komma, fehlende Stellen mit Nullen auffüllen:', col: { rows: [{ s: MU.plainDec(a, pm) }, { s: op + MU.plainDec(b, pm) }, { s: MU.plainDec(res, pm), line: true }], width: wd } },
+        { text: '', lines: [L(I.d(a), I.o(op), I.d(b), I.o('='), I.d(res))] }],
       params: {}
     };
   } });
@@ -265,20 +268,22 @@
       lines: [L(I.q(a), I.o('·'), I.q(b), I.o('='), I.s())],
       answer: decAns(res),
       hints: ['Rechne zuerst ohne Komma: ' + ai + ' · ' + bi + '.', 'Das Ergebnis hat so viele Nachkommastellen wie beide Faktoren zusammen, hier ' + (pa + pb) + '.'],
-      solution: [{ text: 'Ohne Komma: ' + fi(ai) + ' · ' + fi(bi) + ' = ' + fi(ai * bi) + '. Dann ' + (pa + pb) + (pa + pb === 1 ? ' Nachkommastelle' : ' Nachkommastellen') + ' abzählen:', lines: [L(I.q(a), I.o('·'), I.q(b), I.o('='), I.q(res, pa + pb))] }],
+      solution: [{ text: 'Zuerst ohne Komma schriftlich rechnen:', col: Object.assign(MU.mulCol(ai, bi), { scale: pa + pb }) },
+        { text: 'Die Faktoren haben zusammen ' + (pa + pb) + (pa + pb === 1 ? ' Nachkommastelle' : ' Nachkommastellen') + ', also bekommt auch das Ergebnis ' + (pa + pb) + ':', lines: [L(I.q(a), I.o('·'), I.q(b), I.o('='), I.q(res, pa + pb))] }],
       params: {}
     };
   } });
 
   add({ grade: 6, ch: 'RR', sub: 3, name: 'Dezimalzahlen dividieren', gen: function (r) {
     var d = r.int(2, 9), q = rdec(r, 0, 20, r.int(1, 2)); if (q.n === 0) q = F(7, 10);
-    var a = q.mul(d);
+    var a = q.mul(d), col = MU.longDivCol(a, d);
     return {
       text: 'Berechne.',
       lines: [L(I.q(a), I.o(':'), I.n(d), I.o('='), I.s())],
       answer: decAns(q),
       hints: ['Teile wie bei natürlichen Zahlen.', 'Wenn du beim Teilen das Komma überschreitest, setzt du auch im Ergebnis das Komma.'],
-      solution: [{ text: 'Probe: ' + fd(q) + ' · ' + d + ' = ' + MU.fmtNum(a) + '.', lines: [L(I.q(a), I.o(':'), I.n(d), I.o('='), I.q(q))] }],
+      solution: [{ text: (col.zeros ? 'Hänge Nullen an: ' + MU.fmtNum(a) + ' = ' + col.padded + '. ' : '') + 'Teile wie bei natürlichen Zahlen. Sobald du die erste Ziffer nach dem Komma herunterholst, setzt du im Ergebnis das Komma:', col: col },
+        { text: 'Probe: ' + fd(q) + ' · ' + d + ' = ' + MU.fmtNum(a) + '.', lines: [L(I.q(a), I.o(':'), I.n(d), I.o('='), I.q(q))] }],
       params: {}
     };
   } });
@@ -306,7 +311,7 @@
       lines: [L(task, I.o('='), I.s())],
       answer: decAns(res, true),
       hints: [plus ? 'Eine negative Zahl addieren heißt, ihren Betrag abzuziehen.' : 'Eine negative Zahl subtrahieren heißt, ihren Betrag zu addieren.', 'Stell dir die Zahlengerade vor und rechne in Schritten über die 0.'],
-      solution: [{ text: '', lines: [L(task, I.o('='), I.qr(res))] }],
+      solution: [{ text: (plus ? (b.n < 0 ? 'Plus eine negative Zahl heißt: ihren Betrag abziehen. ' : '') : (b.n < 0 ? 'Minus eine negative Zahl heißt: ihren Betrag addieren. ' : '')) + 'Rechne auf der Zahlengeraden in Schritten über die 0:', lines: [L(task, I.o('='), I.qr(res))] }],
       params: {}
     };
   } });
@@ -380,7 +385,7 @@
       lines: [L(I.s(), I.u('dm'))],
       answer: decAns(mean),
       hints: ['Addiere alle Werte und teile die Summe durch die Anzahl der Werte.', 'Die Summe ist ' + sum + ', die Anzahl ist ' + k + '.'],
-      solution: [{ text: '', lines: [sumLine, L(I.o('='), I.n(sum), I.o(':'), I.n(k)), L(I.o('='), I.q(mean), I.u('dm'))] }],
+      solution: [{ text: 'Alle Werte addieren und durch die Anzahl der Werte (' + k + ') teilen:', lines: [sumLine, L(I.o('='), I.n(sum), I.o(':'), I.n(k)), L(I.o('='), I.q(mean), I.u('dm'))] }],
       params: { vals: vals }
     };
   } });
@@ -409,7 +414,7 @@
       lines: [L(I.x('A'), I.o('='), I.s(), I.u(unit + '²'))],
       answer: decAns(A),
       hints: ['Ein Parallelogramm lässt sich zu einem Rechteck umlegen. Deshalb gilt A = g · h.', 'Rechne ' + MU.fmtNum(g) + ' · ' + h.n + '.'],
-      solution: [{ text: '', lines: [L(I.x('A'), I.o('='), I.q(g), I.u(unit), I.o('·'), I.q(h), I.u(unit), I.o('='), I.q(A), I.u(unit + '²'))] }],
+      solution: [{ text: 'Flächeninhalt = Grundseite · Höhe:', lines: [L(I.x('A'), I.o('='), I.q(g), I.u(unit), I.o('·'), I.q(h), I.u(unit), I.o('='), I.q(A), I.u(unit + '²'))] }],
       params: { g: g.toString(), h: h.toString() }
     };
   } });
@@ -421,7 +426,7 @@
       lines: [L(I.x('A'), I.o('='), I.s(), I.u(unit + '²'))],
       answer: decAns(A),
       hints: ['Zwei gleiche Dreiecke ergeben zusammen ein Parallelogramm. Deshalb gilt A = g · h : 2.', 'Rechne zuerst ' + g.n + ' · ' + h.n + ' = ' + g.n * h.n + ' und teile dann durch 2.'],
-      solution: [{ text: '', lines: [L(I.x('A'), I.o('='), I.n(g.n), I.o('·'), I.n(h.n), I.o(':'), I.n(2), I.o('='), I.q(A), I.u(unit + '²'))] }],
+      solution: [{ text: 'Flächeninhalt = Grundseite · Höhe : 2:', lines: [L(I.x('A'), I.o('='), I.n(g.n), I.o('·'), I.n(h.n), I.o(':'), I.n(2), I.o('='), I.q(A), I.u(unit + '²'))] }],
       params: { g: g.n, h: h.n }
     };
   } });
@@ -447,7 +452,7 @@
       lines: [L(I.x('b'), I.o('='), I.s(), I.u(unit))],
       answer: intAns(b),
       hints: ['Es gilt A = a · b.', 'Rechne umgekehrt: b = A : a = ' + fi(A) + ' : ' + a + '.'],
-      solution: [{ text: '', lines: [L(I.x('b'), I.o('='), I.n(A), I.o(':'), I.n(a), I.o('='), I.n(b), I.u(unit))] }],
+      solution: [{ text: 'Aus A = a · b folgt umgekehrt b = A : a:', lines: [L(I.x('b'), I.o('='), I.n(A), I.o(':'), I.n(a), I.o('='), I.n(b), I.u(unit))] }],
       params: { A: A, a: a }
     };
   } });
@@ -462,7 +467,7 @@
       lines: [L(I.x(vol ? 'V' : 'O'), I.o('='), I.s(), I.u(unit + (vol ? '³' : '²')))],
       answer: intAns(res),
       hints: [vol ? 'Volumen des Würfels: V = a · a · a.' : 'Ein Würfel hat 6 gleiche quadratische Flächen.', vol ? 'Rechne ' + a + ' · ' + a + ' · ' + a + '.' : 'Eine Fläche hat ' + a + ' · ' + a + ' = ' + a * a + ' ' + unit + '². Nimm das mal 6.'],
-      solution: [{ text: '', lines: [vol ? L(I.x('V'), I.o('='), I.n(a), I.o('·'), I.n(a), I.o('·'), I.n(a), I.o('='), I.n(res), I.u(unit + '³')) : L(I.x('O'), I.o('='), I.n(6), I.o('·'), I.n(a), I.o('·'), I.n(a), I.o('='), I.n(res), I.u(unit + '²'))] }],
+      solution: [{ text: vol ? 'Volumen = Kante · Kante · Kante:' : 'Der Würfel hat 6 gleiche Quadrate, jedes hat Kante · Kante:', lines: [vol ? L(I.x('V'), I.o('='), I.n(a), I.o('·'), I.n(a), I.o('·'), I.n(a), I.o('='), I.n(res), I.u(unit + '³')) : L(I.x('O'), I.o('='), I.n(6), I.o('·'), I.n(a), I.o('·'), I.n(a), I.o('='), I.n(res), I.u(unit + '²'))] }],
       params: { a: a, vol: vol }
     };
   } });
@@ -475,7 +480,7 @@
       lines: [L(I.x('O'), I.o('='), I.s(), I.u(unit + '²'))],
       answer: intAns(res),
       hints: ['Ein Quader hat 6 Flächen, von denen je zwei gleich groß sind.', 'O = 2 · (a · b + a · c + b · c).'],
-      solution: [{ text: '', lines: [L(I.x('O'), I.o('='), I.n(2), I.o('·'), I.o('('), I.n(a * b), I.o('+'), I.n(a * c), I.o('+'), I.n(b * c), I.o(')')), L(I.o('='), I.n(2), I.o('·'), I.n(a * b + a * c + b * c)), L(I.o('='), I.n(res), I.u(unit + '²'))] }],
+      solution: [{ text: 'Je zwei gegenüberliegende Flächen sind gleich groß. Die drei verschiedenen Flächen sind a · b = ' + a + ' · ' + b + ' = ' + a * b + ', a · c = ' + a + ' · ' + c + ' = ' + a * c + ' und b · c = ' + b + ' · ' + c + ' = ' + b * c + ' (in ' + unit + '²). Jede kommt zweimal vor:', lines: [L(I.x('O'), I.o('='), I.n(2), I.o('·'), I.o('('), I.n(a * b), I.o('+'), I.n(a * c), I.o('+'), I.n(b * c), I.o(')')), L(I.o('='), I.n(2), I.o('·'), I.n(a * b + a * c + b * c)), L(I.o('='), I.n(res), I.u(unit + '²'))] }],
       params: { a: a, b: b, c: c }
     };
   } });
@@ -503,7 +508,7 @@
       lines: [L(I.x('c'), I.o('='), I.s(), I.u(unit))],
       answer: intAns(c),
       hints: ['Es gilt V = a · b · c. Die Grundfläche ist a · b = ' + a * b + ' ' + unit + '².', 'Teile das Volumen durch die Grundfläche: ' + fi(V) + ' : ' + a * b + '.'],
-      solution: [{ text: '', lines: [L(I.x('c'), I.o('='), I.n(V), I.o(':'), I.o('('), I.n(a), I.o('·'), I.n(b), I.o(')'), I.o('='), I.n(V), I.o(':'), I.n(a * b)), L(I.o('='), I.n(c), I.u(unit))] }],
+      solution: [{ text: 'Aus V = a · b · c folgt: Höhe = Volumen : Grundfläche (a · b):', lines: [L(I.x('c'), I.o('='), I.n(V), I.o(':'), I.o('('), I.n(a), I.o('·'), I.n(b), I.o(')'), I.o('='), I.n(V), I.o(':'), I.n(a * b)), L(I.o('='), I.n(c), I.u(unit))] }],
       params: { V: V, a: a, b: b }
     };
   } });

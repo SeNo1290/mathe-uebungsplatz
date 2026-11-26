@@ -146,19 +146,25 @@
   };
   MU.kidView = function (a) {
     var next = a.practice.map(function (p) {
-      return { level: p.kind === 'auffaellig' ? 'unsicher' : p.kind, name: p.topic.name, links: (MU.LINKS && MU.LINKS[p.topic.key]) || [],
+      return { level: p.kind === 'auffaellig' ? 'unsicher' : p.kind, name: p.topic.name,
         text: p.kind === 'unsicher' ? 'Schau dir die Grundlagen noch einmal an, zum Beispiel mit dem Lösungsweg und den Tipps.' :
           p.kind === 'teilweise' ? 'Übe noch ein paar Aufgaben, dann sitzt es.' : 'Hier gab es einige Fehler. Mach dazu noch mehr Aufgaben.' };
     });
     var shown = {}; a.practice.forEach(function (p) { shown[p.topic.key] = true; });
-    var few = a.topics.filter(function (t) { return t.level === 'wenig' && !shown[t.key]; }).map(function (t) { return t.name; });
+    // Bei weniger als minTasks Aufgaben gibt es keine Ampel. Themen ohne Fehler werden trotzdem gelobt.
+    var good = a.topics.filter(function (t) { return t.level === 'wenig' && !shown[t.key] && t.ohneTipp + t.mitTipp === t.n; })
+      .map(function (t) { return { name: t.name, text: t.n + ' von ' + t.n + ' richtig' }; });
+    var isGood = {}; good.forEach(function (g) { isGood[g.name] = true; });
+    var few = a.topics.filter(function (t) { return t.level === 'wenig' && !shown[t.key] && !isGood[t.name]; }).map(function (t) { return t.name; });
     var tips = a.patterns.map(function (p) { return MU.KID_TIPS[p.key]; });
     var self = a.self.map(function (s) {
       return s.key === 'zu-gut' ? 'Einige Aufgaben fandest du leicht, sie waren aber noch nicht richtig. Schau dort genauer hin.' :
         'Du kannst mehr, als du denkst: Viele Aufgaben, die du schwer fandest, hast du ohne Tipp richtig gelöst.';
     });
-    return { strong: a.strong.map(function (t) { return t.name; }), next: next, few: few, tips: tips, self: self };
+    return { strong: a.strong.map(function (t) { return t.name; }), good: good, next: next, few: few, tips: tips, self: self };
   };
 
+
+  MU.fewText = function (few) { return 'Noch zu wenige Aufgaben für eine Einschätzung: ' + few.join(', ') + '. Ab ' + RULES.minTasks + ' Aufgaben pro Thema gibt es eine.'; };
   MU.ANALYSIS_NOTE = 'Die Einschätzung beruht nur auf den eingegebenen Ergebnissen, nicht auf dem Rechenweg im Heft. Fehlermuster sind begründete Vermutungen.';
 })(typeof window !== 'undefined' ? window : globalThis);

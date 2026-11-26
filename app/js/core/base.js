@@ -97,6 +97,39 @@
   /* Dezimalzahl für Fließtext */
   MU.fmtNum = function (fr, places) { fr = F(fr); return fr.isInt() && !places ? MU.fmtInt(fr.n) : MU.fmtDec(fr, places); };
 
+  /* Dezimalzahl ohne Tausenderpunkte, für schriftliche Rechnungen */
+  MU.plainDec = function (fr, places) { return MU.fmtDec(fr, places).replace(/\./g, ''); };
+
+  /* ---------- Schriftliche Rechnungen als Spalten für MU.renderColumn ---------- */
+  /* Schriftlich multiplizieren a · b (ganze Zahlen): Kopfzeile, ein Teilergebnis je Ziffer von b, Ergebnis */
+  MU.mulCol = function (a, b) {
+    var head = a + '·' + b, sb = String(b), rows = [{ s: head, end: head.length - 1 }];
+    if (sb.length > 1) for (var i = 0; i < sb.length; i++) rows.push({ s: String(a * +sb[i]), end: String(a).length + 1 + i });
+    rows.push({ s: String(a * b), end: head.length - 1, line: true });
+    return { rows: rows };
+  };
+  /* Schriftlich dividieren a : d, die Rechnung geht auf. a: Zahl ≥ 0 (auch Dezimalzahl), d: natürliche Zahl.
+     Unter der Kopfzeile stehen abwechselnd der Abzug (−…) und der Rest mit der heruntergeholten Ziffer.
+     Spalte 0 bleibt frei für das Minuszeichen des ersten Abzugs. */
+  MU.longDivCol = function (a, d) {
+    a = F(a); var q = a.div(d), p = MU.decPlaces(q);
+    var A = MU.plainDec(a, p), D = A.replace(',', ''), OFF = 1;
+    var head = A + ':' + d + '=' + MU.plainDec(q);
+    var rows = [{ s: head, end: OFF + head.replace(/,/g, '').length - 1 }];
+    var pos = 0, cur = +D[0];
+    while (cur < d && pos < D.length - 1) { pos++; cur = cur * 10 + +D[pos]; }
+    var first = D.slice(0, pos + 1);
+    for (;;) {
+      var prod = Math.floor(cur / d) * d, rem = cur - prod, ps = String(prod), from = OFF + pos - ps.length;
+      rows.push({ s: '−' + ps, end: OFF + pos });
+      if (pos === D.length - 1) { rows.push({ s: String(rem), end: OFF + pos, line: [from, OFF + pos] }); break; }
+      pos++;
+      rows.push({ s: String(rem) + D[pos], end: OFF + pos, line: [from, OFF + pos - 1] });
+      cur = rem * 10 + +D[pos];
+    }
+    return { rows: rows, first: first, padded: A, zeros: p > MU.decPlaces(a) };
+  };
+
   /* ---------- Bausteine für Rechenausdrücke im Kästchenraster ---------- */
   var I = MU.I = {
     n: function (v) { return { t: 'n', v: String(v) }; },            // natürliche Zahl

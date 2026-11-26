@@ -51,23 +51,17 @@
       doc.text(w, M + 8, y); y += w.length * 5.4 + 1.6;
     }
     if (K.strong.length) { h2('Das kannst du schon'); K.strong.forEach(function (t) { item(MU.LEVELS.sicher.color, t, ''); }); y += 4; }
+    if (K.good.length) { h2('Das lief schon gut'); K.good.forEach(function (g) { item(MU.LEVELS.sicher.color, g.name, g.text); }); y += 4; }
     if (K.next.length) {
       h2('Das übst du als Nächstes');
       K.next.forEach(function (x) {
         item(MU.LEVELS[x.level].color, x.name, x.text);
-        x.links.forEach(function (l) {
-          newPageIfNeeded(6); doc.setFontSize(10); doc.setTextColor(teal[0], teal[1], teal[2]);
-          var label = pdfText((l.kind === 'video' ? 'Video: ' + l.title + ' (Lehrerschmidt, YouTube)' : 'Erklärseite bei Serlo') + ' - antippen zum Öffnen');
-          doc.textWithLink(label, M + 8, y, { url: l.url }); y += 5.2;
-          doc.setFontSize(11.5); doc.setTextColor(30, 30, 30);
-        });
-        if (x.links.length) y += 1.5;
       });
       y += 4;
     }
     if (K.tips.length || K.self.length) { h2('Tipps für dich'); K.tips.concat(K.self).forEach(function (t) { item(teal, '', t, true); }); y += 4; }
-    if (K.few.length) { h2('Noch zu wenige Aufgaben'); var fw = doc.splitTextToSize(pdfText('Dazu hast du noch zu wenige Aufgaben gemacht, um es einzuschätzen: ' + K.few.join(', ') + '. Ab ' + MU.RULES.minTasks + ' Aufgaben pro Thema gibt es eine Einschätzung.'), W - 2 * M); newPageIfNeeded(fw.length * 5.4); doc.text(fw, M, y); y += fw.length * 5.4 + 4; }
-    if (!K.strong.length && !K.next.length && !K.few.length) { doc.text(pdfText('Noch keine Einschätzung möglich.'), M, y); y += 8; }
+    if (K.few.length) { doc.setFontSize(9.5); doc.setTextColor(110, 118, 130); var fw = doc.splitTextToSize(pdfText(MU.fewText(K.few)), W - 2 * M); newPageIfNeeded(fw.length * 4.6); doc.text(fw, M, y); y += fw.length * 4.6 + 4; doc.setFontSize(11.5); doc.setTextColor(30, 30, 30); }
+    if (!K.strong.length && !K.good.length && !K.next.length && !K.few.length) { doc.text(pdfText('Noch keine Einschätzung möglich.'), M, y); y += 8; }
     var pages = doc.getNumberOfPages();
     for (var p = 1; p <= pages; p++) {
       doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(110, 118, 130);

@@ -99,11 +99,39 @@ function evalChain(lines, spec, collect) {
 function lineText(line) { return line.map(it => it.t === 'f' ? `[${typeof it.z === 'object' ? '□' : it.z}/${typeof it.n === 'object' ? '□' : it.n}]` : it.t === 'm' ? `${it.w}[${it.z}/${it.n}]` : it.t === 'p' ? `${it.b}^${it.e}` : it.t === 's' ? '□' : it.v).join(' '); }
 
 /* ---------- Spalten-Rechnungen (schriftlich) ---------- */
+const cellsOf = s => s.replace(/,/g, '').length; // ein Komma belegt kein Kästchen
 function checkCol(col, task) {
   const rows = col.rows;
+  // Schriftliche Division: jeder Schritt wird unabhängig nachgerechnet
+  const dm = /^(\d+(?:,\d+)?):(\d+)=(\d+(?:,\d+)?)$/.exec(rows[0].s);
+  if (dm) {
+    const A = qDec(dm[1]), dv = big(dm[2]), R = qDec(dm[3]);
+    if (!R.mul(new Q(dv)).eq(A)) throw new Error('Division: Kopfzeile falsch');
+    if ((dm[1].split(',')[1] || '').length !== (dm[3].split(',')[1] || '').length) throw new Error('Division: Nachkommastellen von Dividend und Ergebnis passen nicht');
+    const D = dm[1].replace(',', ''), off = rows[0].end - cellsOf(rows[0].s) + 1;
+    if (off < 1) throw new Error('Division: kein Platz für das Minuszeichen');
+    let i = 1, pos = rows[1].end - off, cur = big(D.slice(0, pos + 1)), digits = '';
+    if (cur < dv && pos < D.length - 1) throw new Error('Division: Start zu kurz');
+    if (pos > 0 && big(D.slice(0, pos)) >= dv) throw new Error('Division: Start zu lang');
+    for (;;) {
+      const pr = rows[i]; if (!pr || pr.s[0] !== '−' || pr.end !== off + pos) throw new Error('Division: Abzug fehlt oder steht falsch');
+      const prod = big(pr.s.slice(1)); if (prod % dv !== 0n || prod / dv > 9n) throw new Error('Division: Abzug ist kein Vielfaches');
+      const rem = cur - prod; if (rem < 0n || rem >= dv) throw new Error('Division: Rest falsch');
+      digits += String(prod / dv);
+      const rr = rows[i + 1]; if (!rr || !Array.isArray(rr.line) || rr.line[0] > pr.end - cellsOf(pr.s) + 1 || rr.line[1] !== pr.end) throw new Error('Division: Strich fehlt');
+      if (pos === D.length - 1) { if (rr.s !== String(rem) || rem !== 0n || rr.end !== pr.end || i + 2 !== rows.length) throw new Error('Division: Ende falsch'); break; }
+      pos++;
+      if (rr.s !== String(rem) + D[pos] || rr.end !== off + pos) throw new Error('Division: Herunterholen falsch');
+      cur = rem * 10n + big(D[pos]); i += 2;
+    }
+    if (big(digits) !== R.n * (10n ** big((dm[3].split(',')[1] || '').length)) / R.d) throw new Error('Division: Ziffern ergeben nicht das Ergebnis');
+    return R;
+  }
   if (/^\d+·\d+$/.test(rows[0].s)) {
     const [a, b] = rows[0].s.split('·'); const A = big(a);
     let sum = 0n; const bd = b.split('');
+    const sc = 10n ** big(col.scale || 0);
+    if (bd.length === 1) { const res = rows[1]; if (rows.length !== 2 || big(res.s) !== A * big(b) || !res.line || res.end !== rows[0].s.length - 1) throw new Error('Multiplikation einstellig falsch'); return new Q(A * big(b), sc); }
     if (rows.length !== bd.length + 2) throw new Error('Multiplikation: Zeilenzahl');
     bd.forEach((dg, i) => {
       const row = rows[1 + i]; if (big(row.s) !== A * big(dg)) throw new Error('Teilprodukt falsch');
@@ -112,13 +140,15 @@ function checkCol(col, task) {
     });
     const res = rows[rows.length - 1]; if (big(res.s) !== sum || sum !== A * big(b)) throw new Error('Multiplikation: Ergebnis falsch');
     if (!res.line || res.end !== rows[0].s.length - 1) throw new Error('Ergebniszeile');
-    return new Q(sum);
+    return new Q(sum, sc);
   }
-  if (rows.length === 3 && /^[+−]\d+$/.test(rows[1].s)) {
-    const a = big(rows[0].s), b = big(rows[1].s.slice(1)), r = big(rows[2].s);
-    const want = rows[1].s[0] === '+' ? a + b : a - b; if (want !== r) throw new Error('Spaltenrechnung falsch'); if (!rows[2].line) throw new Error('Strich fehlt');
-    if (col.width < Math.max(rows[0].s.length, rows[1].s.length, rows[2].s.length)) throw new Error('Spaltenbreite');
-    return new Q(r);
+  if (rows.length === 3 && /^[+−]\d+(?:,\d+)?$/.test(rows[1].s)) {
+    const pl = rows.map(r => (r.s.split(',')[1] || '').length);
+    if (pl[0] !== pl[1] || pl[1] !== pl[2]) throw new Error('Komma nicht unter Komma');
+    const a = qDec(rows[0].s), b = qDec(rows[1].s.slice(1)), r = qDec(rows[2].s);
+    const want = rows[1].s[0] === '+' ? a.add(b) : a.sub(b); if (!want.eq(r)) throw new Error('Spaltenrechnung falsch'); if (!rows[2].line) throw new Error('Strich fehlt');
+    if (col.width < Math.max(cellsOf(rows[0].s), cellsOf(rows[1].s), cellsOf(rows[2].s))) throw new Error('Spaltenbreite');
+    return r;
   }
   throw new Error('Unbekannte Spaltenrechnung');
 }
@@ -264,9 +294,9 @@ for (const topic of topics) {
         try { r = MU.checkAnswer(spec, rawFor(spec, wrong)); if (r.status === 'richtig') throw new Error('falsche Eingabe als richtig gewertet'); } catch (e) { if (!/passt nicht/.test(e.message)) throw e; }
       }
       // 4. Lösungsweg
-      let solLast = null; const solVals = [];
+      let solLast = null, colShows = false; const solVals = [];
       for (const st of task.solution) {
-        if (st.col) { const cv = checkCol(st.col, task); if (expected && !cv.eq(expected)) throw new Error('Spaltenrechnung ≠ Lösung'); }
+        if (st.col) { const cv = checkCol(st.col, task); if (expected && !cv.eq(expected)) throw new Error('Spaltenrechnung ≠ Lösung'); if (expected) colShows = true; }
         if (st.lines && st.lines.length) { const e2 = evalChain(st.lines, null, solVals); evalChecks += e2.checked; if (e2.last) solLast = e2.last; }
         for (const l of (st.lines || [])) { const w = lineCells(l); if (w > maxWidth) { maxWidth = w; widest = task.id; } }
       }
@@ -276,7 +306,7 @@ for (const topic of topics) {
         const plainAns = ungroup(MU.answerText(spec).split(' oder ')[0]).replace(/\u2009/g, '');
         const inText = task.solution.some(st => ungroup(MU.plain(st.text)).replace(/\u2009/g, '').includes(plainAns));
         const inFrac = spec.kind === 'int' && task.solution.some(st => (st.lines || []).some(l => l.some(it => it.t === 'f' && it.z === plainAns)));
-        if (!inLines && !inText && !inFrac) throw new Error('Lösungsweg zeigt die Lösung nicht (' + plainAns + ')');
+        if (!inLines && !inText && !inFrac && !colShows) throw new Error('Lösungsweg zeigt die Lösung nicht (' + plainAns + ')');
       }
       for (const l of task.lines) { const w = lineCells(l); if (w > maxWidth) { maxWidth = w; widest = task.id; } }
     } catch (e) { tFails++; fail(task ? task.id : id, e.message); }

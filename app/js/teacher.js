@@ -106,25 +106,11 @@
       '<li>alle Themen mit „teilweise sicher“ (Hinweis: weiter üben)</li>' +
       '<li>die häufigsten Fehlermuster, höchstens ' + R.patternMax + ', jeweils mit den Aufgaben-IDs als Beleg</li></ul>' +
       '<h3>4. Fehlermuster</h3><p>Jede falsche Eingabe wird mit der richtigen Lösung verglichen. Ein Muster erscheint im Bericht erst, wenn es mindestens ' + R.patternMin + '-mal vorkommt. Die Muster sind Vermutungen über die Ursache, denn den Rechenweg im Heft sieht die App nicht.</p><ul>' + pat + '</ul>' +
+      '<p>Im Lernstand für Kind und Eltern erscheinen Themen mit weniger als ' + R.minTasks + ' Aufgaben, die alle richtig gelöst wurden (auch mit Tipp), unter „Das lief schon gut“. Das ist Ermutigung, keine Einstufung als „sicher“. Im Bericht für die Lehrkraft bleiben sie „zu wenig Aufgaben“.</p>' +
       '<h3>5. Selbsteinschätzung</h3><ul>' +
       '<li>Mindestens ' + R.selfMin + '-mal „leicht“ angekreuzt, aber falsch gelöst oder übersprungen: „schätzt sich eher zu gut ein“</li>' +
       '<li>Mindestens ' + R.selfMin + '-mal „schwer“ angekreuzt, aber ohne Tipp richtig gelöst: „traut sich eher zu wenig zu“</li></ul>' +
       '<p>Die Grenzwerte sind pädagogische Festlegungen dieser App und stammen nicht aus einer Studie. Bei wenigen Aufgaben kann schon ein Flüchtigkeitsfehler die Einstufung verändern.</p>';
   })();
 
-  /* Liste aller Erklärlinks */
-  (function () {
-    var box = document.getElementById('link-list'); if (!box || !MU.LINKS) return;
-    document.getElementById('links-date').textContent = MU.LINKS_CHECKED;
-    MU.topics.forEach(function (t) {
-      var ls = MU.LINKS[t.key] || [], d = document.createElement('div');
-      var h = document.createElement('b'); h.textContent = 'Klasse ' + t.grade + ': ' + t.name; d.appendChild(h);
-      if (!ls.length) { var n = document.createElement('span'); n.className = 'small'; n.textContent = 'noch kein geprüfter Link'; d.appendChild(n); }
-      ls.forEach(function (l) {
-        var a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = (l.kind === 'video' ? 'Video: ' + l.title + ' (Lehrerschmidt)' : 'Erklärseite bei Serlo'); d.appendChild(a);
-      });
-      box.appendChild(d);
-    });
-  })();
 })();
