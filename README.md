@@ -2,6 +2,9 @@
 
 Browser-App zum Üben von Mathematik (Klasse 5 und 6). Rechnen im Heft, Ergebnis im Kästchenraster eintragen, Bericht als PDF.
 
+## Online
+Testversion: https://seno1290.github.io/mathe-uebungsplatz/ (Übersicht aller Lerntools: https://seno1290.github.io/lerntools/). Veröffentlicht wird automatisch der Ordner `app/` über `.github/workflows/pages.yml`, sobald etwas auf `main` hochgeladen wird.
+
 ## Starten
 `app/index.html` im Browser öffnen (Doppelklick genügt). Es wird kein Server gebraucht.
 
