@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathe-Übungsplatz</title>
+<meta name="description" content="Mathe üben für Klasse 5 und 6: Rechnen im Heft, Ergebnis eintragen, Bericht als PDF.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar"><div class="inner"><a class="brand" href="index.html">Mathe-Übungsplatz</a><span class="meta" id="topmeta"></span></div></header>
+<main class="wrap" id="main">
+
+  <!-- Start -->
+  <section class="card" id="screen-start">
+    <h1>Mathe üben</h1>
+    <p class="lead">Rechne jede Aufgabe in deinem Heft und trage nur das Ergebnis hier ein. Am Ende speicherst du einen Bericht als PDF und gibst ihn deiner Lehrkraft.</p>
+    <form class="form" id="start-form" novalidate>
+      <div class="field"><label for="f-name">Dein Kürzel</label><input type="text" id="f-name" maxlength="20" autocomplete="off" placeholder="so, wie es deine Lehrkraft festgelegt hat" required></div>
+      <div class="field"><label for="f-class">Deine Klasse</label><input type="text" id="f-class" maxlength="10" autocomplete="off" placeholder="zum Beispiel 6b" required></div>
+      <div class="field full"><span class="legend" id="lg-grade">Klassenstufe der Aufgaben</span><div class="seg" role="group" aria-labelledby="lg-grade" id="grade-seg"></div></div>
+      <div class="field"><label for="f-chapter">Kapitel</label><select id="f-chapter"></select></div>
+      <div class="field"><label for="f-sub">Thema</label><select id="f-sub"></select></div>
+      <p class="feedback bad full" id="start-err" hidden></p>
+      <div class="row full"><button class="btn primary" type="submit">Üben starten</button></div>
+    </form>
+    <p class="small">Es wird nichts gespeichert oder verschickt. Wenn du die Seite schließt, ist deine Übungsrunde weg. Speichere deshalb am Ende den Bericht.</p>
+  </section>
+
+  <!-- Üben -->
+  <section class="card" id="screen-task" hidden>
+    <div class="task-head"><span id="t-topic"></span><span id="t-count"></span></div>
+    <p class="instruction" id="t-text"></p>
+    <div id="t-sheet"></div>
+    <div class="choices" id="t-choices" hidden></div>
+    <div id="t-hints"></div>
+    <p class="feedback" id="t-msg" hidden></p>
+    <div class="row" id="t-actions">
+      <button class="btn primary" type="button" id="b-check">Prüfen</button>
+      <button class="btn" type="button" id="b-tip1">Tipp 1</button>
+      <button class="btn" type="button" id="b-tip2" disabled>Tipp 2</button>
+      <button class="btn quiet" type="button" id="b-skip">Überspringen</button>
+    </div>
+    <div id="t-after" hidden>
+      <details class="solution" id="t-solution"><summary>Lösungsweg ansehen</summary><div id="t-solution-body"></div></details>
+      <div class="rate" style="margin-top:14px">
+        <span class="legend" id="lg-rate">Wie ist dir die Aufgabe gefallen?</span>
+        <div class="chips" role="group" aria-labelledby="lg-rate" id="rate-chips">
+          <button type="button" class="chip" data-v="leicht" aria-pressed="false">leicht</button>
+          <button type="button" class="chip" data-v="mittel" aria-pressed="false">mittel</button>
+          <button type="button" class="chip" data-v="schwer" aria-pressed="false">schwer</button>
+        </div>
+        <div class="field"><label for="f-comment">Was ist dir schwergefallen? (freiwillig)</label><textarea id="f-comment" maxlength="300" rows="2"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" type="button" id="b-next">Nächste Aufgabe</button></div>
+    </div>
+    <div class="row"><button class="btn quiet" type="button" id="b-end">Üben beenden</button></div>
+    <span class="task-id" id="t-id" title="Aufgaben-ID"></span>
+  </section>
+
+  <!-- Ende -->
+  <section class="card" id="screen-end" hidden>
+    <h1>Deine Übungsrunde</h1>
+    <div class="stats" id="e-stats"></div>
+    <div class="row">
+      <button class="btn primary" type="button" id="b-pdf">Bericht als PDF speichern</button>
+      <button class="btn" type="button" id="b-continue">Weiter üben</button>
+      <button class="btn quiet" type="button" id="b-new">Neue Runde beginnen</button>
+    </div>
+    <p class="feedback ok" id="e-saved" hidden>Der Bericht wurde gespeichert. Schau in deinem Download-Ordner nach und gib die Datei deiner Lehrkraft.</p>
+    <div class="confirm" id="e-confirm" hidden>
+      <p style="margin:0"><b>Hast du deinen Bericht gespeichert?</b> Wenn du eine neue Runde beginnst, ist diese Runde weg.</p>
+      <div class="row"><button class="btn" type="button" id="b-new-yes">Ja, neue Runde beginnen</button><button class="btn primary" type="button" id="b-new-no">Zurück</button></div>
+    </div>
+    <div class="table-wrap"><table class="log" id="e-table"></table></div>
+  </section>
+
+  <footer class="footer"><a href="lehrer.html">Lehrerbereich</a><a href="impressum.html">Impressum, Datenschutz und Versionen</a><span id="f-version"></span></footer>
+</main>
+<script src="js/config.js"></script>
+<script src="js/core/base.js"></script>
+<script src="js/core/check.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/topics/k5.js"></script>
+<script src="js/topics/k6.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

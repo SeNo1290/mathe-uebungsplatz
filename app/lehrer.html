@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lehrerbereich – Mathe-Übungsplatz</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar"><div class="inner"><a class="brand" href="index.html">Mathe-Übungsplatz<small>Lehrerbereich</small></a><a class="meta" href="index.html" style="color:#fff">Zur Übung</a></div></header>
+<main class="wrap">
+
+  <section class="card" id="gate">
+    <h1>Lehrerbereich</h1>
+    <p class="lead">Dieser Bereich ist für Lehrkräfte gedacht. Gib das Zugangswort ein, das du erhalten hast.</p>
+    <form class="form" id="gate-form" novalidate>
+      <div class="field"><label for="pw">Zugangswort</label><input type="password" id="pw" autocomplete="off"></div>
+      <div class="field" style="justify-content:flex-end"><button class="btn primary" type="submit">Öffnen</button></div>
+      <p class="feedback bad full" id="gate-err" hidden>Das Zugangswort stimmt nicht.</p>
+    </form>
+  </section>
+
+  <div id="area" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="card prose-card">
+      <h1>So funktioniert der Mathe-Übungsplatz</h1>
+      <div class="prose">
+        <ul>
+          <li>Die Schülerinnen und Schüler rechnen im Heft und tragen nur das Ergebnis ein, Ziffer für Ziffer im Kästchenraster.</li>
+          <li>Zu jeder Aufgabe gibt es zwei gestufte Tipps. Nach dem Prüfen lässt sich der Lösungsweg zum Vergleich mit dem Heft aufklappen.</li>
+          <li>Nach jeder Aufgabe schätzen sie ein, ob sie ihnen leicht, mittel oder schwer gefallen ist, und können einen Kommentar schreiben.</li>
+          <li>Am Ende speichern sie einen Bericht als PDF und reichen ihn bei Ihnen ein. Die App speichert nichts und schickt nichts ab.</li>
+          <li>Die Schülerinnen und Schüler geben nur ein <b>Kürzel</b> ein. Legen Sie fest, wie das Kürzel gebildet wird, zum Beispiel Initialen und Nummer. Klarnamen sind nicht nötig.</li>
+          <li>Jede Aufgabe hat unten rechts eine kleine <b>Aufgaben-ID</b>, zum Beispiel <code>K6-BR-03-7F2A</code>. Mit ihr lässt sich genau diese Aufgabe wieder aufrufen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Aufgabe über die ID ansehen</h2>
+      <p class="small">Hilfreich zum Besprechen im Unterricht oder wenn Ihnen ein Fehler auffällt.</p>
+      <form class="form" id="id-form" novalidate>
+        <div class="field"><label for="id-in">Aufgaben-ID</label><input type="text" id="id-in" placeholder="z. B. K6-BR-03-7F2A" autocomplete="off"></div>
+        <div class="field" style="justify-content:flex-end"><button class="btn primary" type="submit">Anzeigen</button></div>
+      </form>
+      <p class="feedback bad" id="id-err" hidden>Diese Aufgaben-ID gibt es nicht. Prüfe die Schreibweise, zum Beispiel K6-BR-03-7F2A.</p>
+      <div id="id-out" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Fehler melden oder Vorschlag machen</h2>
+      <p class="small">Ein Klick öffnet Ihr E-Mail-Programm mit einer fertigen Nachricht. Die App selbst speichert und sendet nichts.</p>
+      <form class="form" id="fb-form" novalidate>
+        <div class="field"><label for="fb-id">Aufgaben-ID (falls es um eine Aufgabe geht)</label><input type="text" id="fb-id" autocomplete="off" placeholder="z. B. K6-BR-03-7F2A"></div>
+        <div class="field"><label for="fb-kind">Art der Rückmeldung</label>
+          <select id="fb-kind"><option>Fehler in einer Aufgabe oder Lösung</option><option>Fehler in der App</option><option>Verbesserungsvorschlag</option><option>Wunsch für neue Themen</option></select></div>
+        <div class="field full"><label for="fb-text">Beschreibung</label><textarea id="fb-text" maxlength="2000" placeholder="Was ist passiert, was sollte anders sein?"></textarea></div>
+        <p class="feedback bad full" id="fb-err" hidden>Bitte beschreiben Sie kurz Ihr Anliegen.</p>
+        <div class="row full"><button class="btn primary" type="submit">E-Mail vorbereiten</button></div>
+      </form>
+      <div id="fb-out" hidden style="display:flex;flex-direction:column;gap:10px">
+        <p class="notice">Falls sich kein E-Mail-Programm geöffnet hat: Kopieren Sie den Text und senden Sie ihn an <span class="mail-addr" id="fb-addr"></span>.</p>
+        <pre class="prompt" id="fb-mailtext"></pre>
+        <div class="copy-row"><button class="btn" type="button" data-copy="fb-mailtext">Text kopieren</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Berichte mit KI auswerten</h2>
+      <div class="prose">
+        <p>Mit einem KI-Assistenten können Sie viele Berichte in wenigen Minuten auswerten. So gehen Sie vor:</p>
+        <ol>
+          <li>Sammeln Sie die PDF-Berichte Ihrer Klasse in einem Ordner.</li>
+          <li>Prüfen Sie, dass in den Berichten nur Kürzel und keine Klarnamen stehen.</li>
+          <li>Nutzen Sie nur KI-Dienste, die Ihre Schule oder Ihr Land für dienstliche Zwecke freigegeben hat. Klären Sie im Zweifel mit Ihrer Schulleitung oder dem Datenschutzbeauftragten, was erlaubt ist.</li>
+          <li>Laden Sie die Berichte hoch und kopieren Sie einen der Prompts unten in das Eingabefeld. Ein <i>Prompt</i> ist die Arbeitsanweisung an die KI.</li>
+          <li>Prüfen Sie das Ergebnis mit Stichproben. Auch eine KI kann sich verzählen oder etwas falsch lesen.</li>
+        </ol>
+        <p class="notice">Jeder Bericht enthält am Ende den Abschnitt <b>„Daten für die Auswertung“</b>: eine Zeile pro Aufgabe, die Spalten durch Semikolon getrennt. Diesen Teil kann eine KI besonders zuverlässig lesen.</p>
+      </div>
+      <div id="prompts" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+  </div>
+
+  <footer class="footer"><a href="index.html">Zur Übung</a><a href="impressum.html">Impressum, Datenschutz und Versionen</a><span id="f-version"></span></footer>
+</main>
+<script src="js/config.js"></script>
+<script src="js/core/base.js"></script>
+<script src="js/core/check.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/topics/k5.js"></script>
+<script src="js/topics/k6.js"></script>
+<script src="js/teacher.js"></script>
+</body>
+</html>
