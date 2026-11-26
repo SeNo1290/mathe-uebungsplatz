@@ -3,7 +3,7 @@
   'use strict';
   var MU = root.MU = root.MU || {};
   MU.CONFIG = {
-    version: '0.2.0',
+    version: '0.3.0',
     versionDate: '26.11.2026',
     // Adresse für Rückmeldungen aus dem Lehrerbereich (Platzhalter)
     feedbackMail: 'feedback@beispiel.invalid',

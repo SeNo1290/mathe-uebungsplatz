@@ -128,6 +128,7 @@ a { color: var(--ink); }
 .feedback { border-radius: 8px; padding: 10px 12px; margin: 0; font-weight: 500; }
 .analysis { display: flex; flex-direction: column; gap: 8px; }
 .analysis h2 { margin: 6px 0 0; font-size: 1.1rem; }
+.analysis h3 { margin: 4px 0 0; font-size: .98rem; }
 .practice { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .practice li { display: flex; gap: 8px; align-items: baseline; }
 .dot { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; margin-right: 6px; background: #969eaa; }

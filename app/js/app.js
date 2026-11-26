@@ -172,21 +172,13 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function dot(level) { return '<span class="dot ' + level + '" aria-hidden="true"></span>'; }
   function analysisHTML(a) {
-    var h = '<h2>Das solltest du noch üben</h2>';
-    if (a.practice.length || a.patterns.length) {
-      h += '<ul class="practice">';
-      a.practice.forEach(function (p) { h += '<li>' + dot(p.kind === 'auffaellig' ? 'unsicher' : p.kind) + esc(p.text) + '</li>'; });
-      a.patterns.forEach(function (p) { h += '<li>' + dot('muster') + '<b>' + esc(p.name) + '</b> (' + p.count + '-mal): ' + esc(p.advice) + '</li>'; });
-      h += '</ul>';
-    } else if (a.topics.some(function (t) { return t.level !== 'wenig'; })) {
-      h += '<p class="small">Hier ist nichts auffällig. Gut gemacht!</p>';
-    } else {
-      h += '<p class="small">Für eine Einschätzung brauchst du mindestens ' + MU.RULES.minTasks + ' Aufgaben zu einem Thema.</p>';
-    }
-    if (a.strong.length) h += '<p class="small"><b>Das kannst du schon sicher:</b> ' + esc(a.strong.map(function (t) { return t.name; }).join(', ')) + '</p>';
-    h += '<details class="overview"><summary>Übersicht nach Themen</summary><div class="table-wrap"><table class="log"><tbody>';
-    a.topics.forEach(function (t) { h += '<tr><td>' + dot(t.level) + esc(MU.LEVELS[t.level].label) + '</td><td>' + esc(t.name) + '</td><td>' + esc(MU.groupFacts(t)) + '</td></tr>'; });
-    h += '</tbody></table></div></details>';
+    var k = MU.kidView(a), h = '<h2>Dein Lernstand</h2>';
+    function list(items) { return '<ul class="practice">' + items.join('') + '</ul>'; }
+    if (k.strong.length) h += '<h3>Das kannst du schon</h3>' + list(k.strong.map(function (n) { return '<li>' + dot('sicher') + '<span>' + esc(n) + '</span></li>'; }));
+    if (k.next.length) h += '<h3>Das übst du als Nächstes</h3>' + list(k.next.map(function (x) { return '<li>' + dot(x.level) + '<span><b>' + esc(x.name) + ':</b> ' + esc(x.text) + '</span></li>'; }));
+    if (k.tips.length || k.self.length) h += '<h3>Tipps für dich</h3>' + list(k.tips.concat(k.self).map(function (t) { return '<li>' + dot('muster') + '<span>' + esc(t) + '</span></li>'; }));
+    if (k.few.length) h += '<p class="small">Dazu hast du noch zu wenige Aufgaben gemacht, um es einzuschätzen: ' + esc(k.few.join(', ')) + '. Ab ' + MU.RULES.minTasks + ' Aufgaben pro Thema gibt es eine Einschätzung.</p>';
+    if (!k.strong.length && !k.next.length && !k.few.length) h += '<p class="small">Noch keine Einschätzung möglich.</p>';
     return h;
   }
   function showEnd() {
@@ -202,13 +194,15 @@
     $('e-saved').hidden = true; $('e-confirm').hidden = true;
     show('screen-end');
   }
-  $('b-pdf').addEventListener('click', function () {
-    var box = $('e-saved'), okText = box.dataset.ok || (box.dataset.ok = box.textContent);
-    function ok() { S.saved = true; box.hidden = false; box.className = 'feedback ok'; box.textContent = okText; }
-    function fail(err) { box.hidden = false; box.className = 'feedback bad'; box.textContent = 'Der Bericht konnte nicht gespeichert werden: ' + ((err && err.message) || err); }
-    try { var r = MU.saveReport(S); if (r && typeof r.then === 'function') r.then(ok, fail); else ok(); }
+  function saveWith(fn, okText, isTeacher) {
+    var box = $('e-saved');
+    function ok() { if (isTeacher) S.saved = true; box.hidden = false; box.className = 'feedback ok'; box.textContent = okText; }
+    function fail(err) { box.hidden = false; box.className = 'feedback bad'; box.textContent = 'Die Datei konnte nicht gespeichert werden: ' + ((err && err.message) || err); }
+    try { var r = fn(S); if (r && typeof r.then === 'function') r.then(ok, fail); else ok(); }
     catch (err) { fail(err); }
-  });
+  }
+  $('b-pdf').addEventListener('click', function () { saveWith(MU.saveReport, 'Der Bericht für die Lehrkraft wurde gespeichert. Die Datei beginnt mit „Bericht_fuer_Lehrkraft“. Gib sie deiner Lehrkraft.', true); });
+  $('b-kid').addEventListener('click', function () { saveWith(MU.saveKidReport, 'Dein Lernstand wurde gespeichert. Die Datei beginnt mit „Mein_Lernstand“. Sie ist für dich und deine Eltern.', false); });
   $('b-continue').addEventListener('click', function () { S.end = null; show('screen-task'); if (S.cur.done) nextTask(); });
   $('b-new').addEventListener('click', function () { if (S.saved) newRound(); else $('e-confirm').hidden = false; });
   $('b-new-yes').addEventListener('click', newRound);

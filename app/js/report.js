@@ -11,6 +11,59 @@
   function fmtDate(d) { return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
   function fmtTime(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 
+  /* Dateiname und Speichern für beide Berichte */
+  function deliver(doc, prefix, S, start) {
+    var safe = String(S.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_').slice(0, 20) || 'Bericht';
+    var fileName = prefix + '_' + safe + '_' + start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + '.pdf';
+    // Eine eingebettete Umgebung (etwa die Vorschau in Claude) kann MU.saveFile bereitstellen; sonst normaler Download.
+    if (typeof MU.saveFile === 'function') return MU.saveFile(fileName, doc.output('blob'));
+    doc.save(fileName);
+  }
+
+  /* Bericht für Kind und Eltern: dieselbe Auswertung, in einfachen Worten, ohne IDs und Daten */
+  MU.saveKidReport = function (S) {
+    var JS = window.jspdf && window.jspdf.jsPDF;
+    if (!JS) throw new Error('Die PDF-Bibliothek wurde nicht geladen.');
+    var doc = new JS({ unit: 'mm', format: 'a4' });
+    var W = 210, M = 18, y = 0, teal = [14, 116, 110];
+    var end = S.end || new Date(), start = S.start || end;
+    var n = S.log.length, ok = S.log.filter(function (e) { return e.status === 'richtig'; }).length;
+    var tips = S.log.reduce(function (a, e) { return a + e.tips; }, 0);
+    var K = MU.kidView(MU.analyze(S.log));
+    function newPageIfNeeded(h) { if (y + h > 275) { doc.addPage(); y = 20; } }
+    doc.setFillColor(teal[0], teal[1], teal[2]); doc.rect(0, 0, W, 30, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text(pdfText('Mein Lernstand'), M, 18);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(pdfText('Mathe-Übungsplatz · für mich und meine Eltern'), M, 25);
+    y = 42; doc.setTextColor(30, 30, 30); doc.setFontSize(11);
+    doc.text(pdfText(S.name + ', Klasse ' + S.klasse + ', ' + fmtDate(start)), M, y); y += 8;
+    doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+    doc.text(pdfText('Du hast ' + n + (n === 1 ? ' Aufgabe' : ' Aufgaben') + ' bearbeitet, davon ' + ok + ' richtig. Tipps genutzt: ' + tips + '.'), M, y); y += 12;
+    function h2(t) { newPageIfNeeded(16); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(teal[0], teal[1], teal[2]); doc.text(pdfText(t), M, y); y += 7.5; doc.setFontSize(11.5); doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); }
+    function item(color, bold, text, square) {
+      var line = (bold ? bold + (text ? ': ' : '') : '') + (text || '');
+      var w = doc.splitTextToSize(pdfText(line), W - 2 * M - 8);
+      newPageIfNeeded(w.length * 5.4 + 2);
+      doc.setFillColor(color[0], color[1], color[2]);
+      if (square) doc.rect(M + 0.4, y - 3.3, 3, 3, 'F'); else doc.circle(M + 1.9, y - 1.6, 1.7, 'F');
+      if (bold) { doc.setFont('helvetica', 'bold'); doc.text(pdfText(bold + (text ? ':' : '')), M + 8, y); var bw = doc.getTextWidth(pdfText(bold + ': ')); doc.setFont('helvetica', 'normal');
+        var rest = doc.splitTextToSize(pdfText(text || ''), W - 2 * M - 8 - bw); if (text && rest.length === 1) { doc.text(rest, M + 8 + bw, y); y += 7; return; }
+        y += 5.4; if (text) { var r2 = doc.splitTextToSize(pdfText(text), W - 2 * M - 8); doc.text(r2, M + 8, y); y += r2.length * 5.4 + 1.6; } else y += 1.6; return; }
+      doc.text(w, M + 8, y); y += w.length * 5.4 + 1.6;
+    }
+    if (K.strong.length) { h2('Das kannst du schon'); K.strong.forEach(function (t) { item(MU.LEVELS.sicher.color, t, ''); }); y += 4; }
+    if (K.next.length) { h2('Das übst du als Nächstes'); K.next.forEach(function (x) { item(MU.LEVELS[x.level].color, x.name, x.text); }); y += 4; }
+    if (K.tips.length || K.self.length) { h2('Tipps für dich'); K.tips.concat(K.self).forEach(function (t) { item(teal, '', t, true); }); y += 4; }
+    if (K.few.length) { h2('Noch zu wenige Aufgaben'); var fw = doc.splitTextToSize(pdfText('Dazu hast du noch zu wenige Aufgaben gemacht, um es einzuschätzen: ' + K.few.join(', ') + '. Ab ' + MU.RULES.minTasks + ' Aufgaben pro Thema gibt es eine Einschätzung.'), W - 2 * M); newPageIfNeeded(fw.length * 5.4); doc.text(fw, M, y); y += fw.length * 5.4 + 4; }
+    if (!K.strong.length && !K.next.length && !K.few.length) { doc.text(pdfText('Noch keine Einschätzung möglich.'), M, y); y += 8; }
+    var pages = doc.getNumberOfPages();
+    for (var p = 1; p <= pages; p++) {
+      doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(110, 118, 130);
+      doc.text(pdfText('Dieser Lernstand ist für dich und deine Eltern. Deine Lehrkraft bekommt einen eigenen Bericht mit allen Aufgaben.'), M, 284);
+      doc.text(pdfText('Mathe-Übungsplatz, Version ' + MU.CONFIG.version + '  ·  Seite ' + p + ' von ' + pages), M, 289);
+    }
+    return deliver(doc, 'Mein_Lernstand', S, start);
+  };
+
   MU.saveReport = function (S) {
     var JS = window.jspdf && window.jspdf.jsPDF;
     if (!JS) throw new Error('Die PDF-Bibliothek wurde nicht geladen.');
@@ -25,7 +78,7 @@
     function newPageIfNeeded(h) { if (y + h > 282) { doc.addPage(); y = 18; return true; } return false; }
 
     doc.setTextColor(ink[0], ink[1], ink[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
-    doc.text('Mathe-Übungsplatz: Übungsbericht', M, y); y += 9;
+    doc.text(pdfText('Übungsbericht für die Lehrkraft'), M, y); y += 9;
     doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
     var info = [['Kürzel', S.name], ['Klasse', S.klasse], ['Datum', fmtDate(start)], ['Zeit', fmtTime(start) + ' bis ' + fmtTime(end) + ' Uhr (' + mins + ' Minuten)'], ['Kapitel', chapters]];
     info.forEach(function (r) { doc.setFont('helvetica', 'bold'); doc.text(pdfText(r[0] + ':'), M, y); doc.setFont('helvetica', 'normal'); var w = doc.splitTextToSize(pdfText(r[1]), W - 2 * M - 24); doc.text(w, M + 24, y); y += 6 * w.length; });
@@ -128,10 +181,6 @@
       doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 128, 140);
       doc.text(pdfText('Mathe-Übungsplatz, Version ' + MU.CONFIG.version + '  ·  Seite ' + p + ' von ' + pages), M, 290);
     }
-    var safe = String(S.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_').slice(0, 20) || 'Bericht';
-    var fileName = 'Bericht_' + safe + '_' + start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + '.pdf';
-    // Eine eingebettete Umgebung (etwa die Vorschau in Claude) kann MU.saveFile bereitstellen; sonst normaler Download.
-    if (typeof MU.saveFile === 'function') return MU.saveFile(fileName, doc.output('blob'));
-    doc.save(fileName);
+    return deliver(doc, 'Bericht_fuer_Lehrkraft', S, start);
   };
 })();

@@ -136,5 +136,29 @@
     return { topics: topics, chapters: chapters, practice: practice, patterns: patterns, self: self, strong: topics.filter(function (t) { return t.level === 'sicher'; }) };
   };
 
+  /* Dieselbe Auswertung in Worten für Kind und Eltern */
+  MU.KID_TIPS = {
+    kuerzen: 'Kürze dein Ergebnis immer so weit wie möglich.',
+    vorzeichen: 'Prüfe am Ende das Vorzeichen: Plus oder Minus?',
+    stellenwert: 'Achte auf das Komma und die Stellen. Ein Überschlag im Kopf hilft dir.',
+    vertauscht: 'Achte darauf, was oben im Zähler und was unten im Nenner steht.',
+    ziffer: 'Rechne sorgfältig und prüfe Überträge und Einmaleins.'
+  };
+  MU.kidView = function (a) {
+    var next = a.practice.map(function (p) {
+      return { level: p.kind === 'auffaellig' ? 'unsicher' : p.kind, name: p.topic.name,
+        text: p.kind === 'unsicher' ? 'Schau dir die Grundlagen noch einmal an, zum Beispiel mit dem Lösungsweg und den Tipps.' :
+          p.kind === 'teilweise' ? 'Übe noch ein paar Aufgaben, dann sitzt es.' : 'Hier gab es einige Fehler. Mach dazu noch mehr Aufgaben.' };
+    });
+    var shown = {}; a.practice.forEach(function (p) { shown[p.topic.key] = true; });
+    var few = a.topics.filter(function (t) { return t.level === 'wenig' && !shown[t.key]; }).map(function (t) { return t.name; });
+    var tips = a.patterns.map(function (p) { return MU.KID_TIPS[p.key]; });
+    var self = a.self.map(function (s) {
+      return s.key === 'zu-gut' ? 'Einige Aufgaben fandest du leicht, sie waren aber noch nicht richtig. Schau dort genauer hin.' :
+        'Du kannst mehr, als du denkst: Viele Aufgaben, die du schwer fandest, hast du ohne Tipp richtig gelöst.';
+    });
+    return { strong: a.strong.map(function (t) { return t.name; }), next: next, few: few, tips: tips, self: self };
+  };
+
   MU.ANALYSIS_NOTE = 'Die Einschätzung beruht nur auf den eingegebenen Ergebnissen, nicht auf dem Rechenweg im Heft. Fehlermuster sind begründete Vermutungen.';
 })(typeof window !== 'undefined' ? window : globalThis);
