@@ -69,7 +69,7 @@
     $('t-hints').innerHTML = ''; $('t-msg').hidden = true; $('t-msg').className = 'feedback';
     $('t-after').hidden = true; $('t-actions').hidden = false;
     $('b-tip1').disabled = false; $('b-tip2').disabled = true; $('b-check').disabled = false;
-    $('t-solution').open = false; $('f-comment').value = '';
+    $('t-solution').open = false; $('f-comment').value = ''; $('comment-field').hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('#rate-chips .chip'), function (c) { c.setAttribute('aria-pressed', 'false'); });
     var sheetBox = $('t-sheet'); sheetBox.innerHTML = '';
     var choices = $('t-choices'); choices.innerHTML = ''; choices.hidden = true;
@@ -140,7 +140,7 @@
     S.cur.entry = { nr: S.log.length + 1, id: task.id, topic: task.topic.name, chapter: S.chapter.name, grade: task.topic.grade, status: status, tips: S.cur.tips, rating: '', comment: '', given: given || '', correct: right };
     S.log.push(S.cur.entry);
     $('t-actions').hidden = true; $('t-after').hidden = false;
-    if (status === 'uebersprungen') $('t-solution').open = true;
+    $('t-solution').open = true;
   }
   function toRich(s) { return s.replace(/(\d+) (\d+)\/(\d+)/g, '[$1 $2/$3]').replace(/(^|[^\d\[ ])(\d+)\/(\d+)/g, '$1[$2/$3]').replace(/^(\d+)\/(\d+)/, '[$1/$2]'); }
   $('b-check').addEventListener('click', check);
@@ -152,8 +152,15 @@
       Array.prototype.forEach.call(document.querySelectorAll('#rate-chips .chip'), function (o) { o.setAttribute('aria-pressed', 'false'); });
       c.setAttribute('aria-pressed', String(on));
       if (S.cur.entry) S.cur.entry.rating = on ? c.dataset.v : '';
+      showComment(on && c.dataset.v !== 'leicht');
     });
   });
+  /* Das Textfeld erscheint nur bei „mittel“ oder „schwer“ */
+  function showComment(show) {
+    $('comment-field').hidden = !show;
+    if (S.cur && S.cur.entry) S.cur.entry.comment = show ? $('f-comment').value.trim() : '';
+  }
+  MU.showComment = showComment;
   $('f-comment').addEventListener('input', function () { if (S.cur.entry) S.cur.entry.comment = $('f-comment').value.trim(); });
   $('b-next').addEventListener('click', function () { nextTask(); window.scrollTo(0, 0); });
 

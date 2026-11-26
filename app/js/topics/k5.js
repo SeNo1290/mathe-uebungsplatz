@@ -5,7 +5,7 @@
   var add = MU.addTopic;
   function intAns(v, neg) { var len = String(Math.abs(v)).length; return { kind: 'int', value: F(v), cells: Math.max(len + 1, 3), neg: !!neg }; }
   function decAns(fr, neg) {
-    fr = F(fr); var s = MU.fmtDec(fr).replace('−', ''); var p = s.split(',');
+    fr = F(fr); var s = MU.fmtDec(fr).replace('−', '').replace(/\./g, ''); var p = s.split(',');
     return { kind: 'dec', value: fr, intCells: Math.max(p[0].length + 1, 2), decCells: Math.max((p[1] || '').length + 1, 2), neg: !!neg };
   }
   MU.ans = { int: intAns, dec: decAns };

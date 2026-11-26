@@ -23,7 +23,9 @@ class Q {
   toString() { return this.d === 1n ? String(this.n) : this.n + '/' + this.d; }
 }
 const qFrac = fr => new Q(fr.n, fr.d);
+const ungroup = s => String(s).replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1'); // Tausenderpunkte entfernen
 function qDec(s) { // "3,25" -> Q, unabhängig von MU.fracFromDec
+  s = ungroup(s);
   const m = /^(\d+)(?:,(\d+))?$/.exec(s); if (!m) throw new Error('qDec: ' + s);
   return new Q(big(m[1] + (m[2] || '')), 10n ** big((m[2] || '').length));
 }
@@ -122,7 +124,7 @@ function checkCol(col, task) {
 }
 
 /* ---------- unabhängige Kontrollrechnungen je Thema ---------- */
-const nums = s => (MU.plain(s).replace(/ /g, '').match(/[−-]?\d+(?:,\d+)?/g) || []).map(x => x.replace('−', '-'));
+const nums = s => (ungroup(MU.plain(s)).replace(/ /g, '').match(/[−-]?\d+(?:,\d+)?/g) || []).map(x => x.replace('−', '-'));
 const qn = x => { x = String(x); const neg = x[0] === '-'; const v = qDec(neg ? x.slice(1) : x); return neg ? new Q(0n).sub(v) : v; };
 const parseQ = s => { const [n, d] = String(s).split('/'); return new Q(big(n), big(d || 1)); };
 function romanToInt(s) {
@@ -146,7 +148,7 @@ const ORACLE = {
   'K5-NZ-02': t => { const s = String(t.params.n), d = String(t.params.d); if (d === '0' || s.indexOf(d) !== s.lastIndexOf(d) || s.indexOf(d) < 0) throw new Error('Ziffer nicht eindeutig'); return new Q(big(d) * 10n ** big(s.length - 1 - s.indexOf(d))); },
   'K5-NZ-03': t => { const v = romanToInt(t.params.roman); if (intToRoman(v) !== t.params.roman) throw new Error('keine korrekte römische Schreibweise'); return new Q(big(v)); },
   'K5-RN-05': t => new Q(big(t.params.b) ** big(t.params.e)),
-  'K5-TB-01': t => { const { d, opts } = t.params; const good = opts.map((x, i) => x % d === 0 ? i : -1).filter(i => i >= 0); if (good.length !== 1) throw new Error('nicht genau eine richtige Antwort'); choiceCheck(t, good[0]); if (t.answer.options[good[0]].replace(/ /g, '') !== String(opts[good[0]])) throw new Error('Option passt nicht'); },
+  'K5-TB-01': t => { const { d, opts } = t.params; const good = opts.map((x, i) => x % d === 0 ? i : -1).filter(i => i >= 0); if (good.length !== 1) throw new Error('nicht genau eine richtige Antwort'); choiceCheck(t, good[0]); if (ungroup(t.answer.options[good[0]]) !== String(opts[good[0]])) throw new Error('Option passt nicht'); },
   'K5-TB-02': t => { const { a, b } = t.params; let g = 1; for (let k = 1; k <= Math.min(a, b); k++) if (a % k === 0 && b % k === 0) g = k; const ns = nums(t.text).map(Number); if (ns[0] !== a || ns[1] !== b) throw new Error('Text passt nicht'); return new Q(big(g)); },
   'K5-TB-03': t => { const { a, b } = t.params; let k = Math.max(a, b); while (k % a || k % b) k++; return new Q(big(k)); },
   'K5-TB-04': t => { const ns = nums(t.text).map(Number); const { x, y, z } = t.params; if (ns[0] !== x || ns[1] !== y || (z > 1 ? ns[2] !== z : ns.length !== 2)) throw new Error('Text passt nicht: ' + t.text); return new Q(big(x * y * z)); },
@@ -271,8 +273,8 @@ for (const topic of topics) {
       // Der Lösungsweg muss die Lösung enthalten (als Wert eines Rechenschritts oder als Ziffernfolge im Text)
       if (expected) {
         const inLines = solVals.some(v => v.v.eq(expected) || (v.units === '' && /%/.test(JSON.stringify(task.solution)) && v.v.eq(expected.div(new Q(100n)))));
-        const plainAns = MU.answerText(spec).split(' oder ')[0].replace(/\u2009/g, '');
-        const inText = task.solution.some(st => MU.plain(st.text).replace(/\u2009/g, '').includes(plainAns));
+        const plainAns = ungroup(MU.answerText(spec).split(' oder ')[0]).replace(/\u2009/g, '');
+        const inText = task.solution.some(st => ungroup(MU.plain(st.text)).replace(/\u2009/g, '').includes(plainAns));
         const inFrac = spec.kind === 'int' && task.solution.some(st => (st.lines || []).some(l => l.some(it => it.t === 'f' && it.z === plainAns)));
         if (!inLines && !inText && !inFrac) throw new Error('Lösungsweg zeigt die Lösung nicht (' + plainAns + ')');
       }

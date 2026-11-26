@@ -83,12 +83,15 @@
       while (s.length <= k) s = '0' + s;
       s = s.slice(0, s.length - k) + ',' + s.slice(s.length - k);
     }
+    var p = s.split(',');
+    s = MU.group(p[0]) + (p.length > 1 ? ',' + p[1] : '');
     return (neg ? '−' : '') + s;
   };
-  /* Zahl mit schmalen Leerzeichen in Dreiergruppen, für Fließtext */
+  /* Tausenderpunkte ab vier Stellen: 53234 -> "53.234" */
+  MU.group = function (s) { return s.length > 3 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : s; };
+  /* Ganze Zahl für Fließtext, mit Tausenderpunkten */
   MU.fmtInt = function (x) {
-    var neg = x < 0, s = String(Math.abs(x));
-    if (s.length > 4) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    var neg = x < 0, s = MU.group(String(Math.abs(x)));
     return (neg ? '−' : '') + s;
   };
   /* Dezimalzahl für Fließtext */
@@ -97,7 +100,7 @@
   /* ---------- Bausteine für Rechenausdrücke im Kästchenraster ---------- */
   var I = MU.I = {
     n: function (v) { return { t: 'n', v: String(v) }; },            // natürliche Zahl
-    d: function (fr, places) { return { t: 'd', v: MU.fmtDec(fr, places).replace('−', '') }; }, // positive Dezimalzahl
+    d: function (fr, places) { return { t: 'd', v: MU.fmtDec(fr, places).replace('−', '').replace(/\./g, '') }; }, // positive Dezimalzahl
     f: function (z, n) { return { t: 'f', z: z, n: n }; },             // Bruch; z oder n darf I.s() sein
     m: function (w, z, n) { return { t: 'm', w: String(w), z: String(z), n: String(n) }; }, // gemischte Zahl
     o: function (v) { return { t: 'o', v: v }; },                       // Zeichen: + − · : = ( ) ≈

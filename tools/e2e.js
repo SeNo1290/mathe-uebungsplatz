@@ -40,7 +40,7 @@ const path = require('path');
     if (ans.kind === 'choice') {
       await p.click(`#t-choices .choice:nth-child(${(mode === 0 ? (ans.correct + 1) % 4 : ans.correct) + 1})`);
     } else {
-      let s = ans.text.split(' oder ')[0].replace(/ /g, '');
+      let s = ans.text.split(' oder ')[0].replace(/ /g, '').replace(/(\d)\.(?=\d)/g, '$1');
       if (mode === 0) s = s.replace(/\d(?=\D*$)/, d => String((+d + 1) % 10));
       // Eingabe Zeichen für Zeichen in die Kästchen
       await p.evaluate(s => {
@@ -56,7 +56,6 @@ const path = require('path');
     }
     await p.screenshot({ path: out + `/2${i}-input-${id}.png`, fullPage: true });
     await p.click('#b-check');
-    await p.click('#t-solution summary');
     await p.click('#rate-chips .chip:nth-child(' + (1 + i % 3) + ')');
     if (i === 2) await p.fill('#f-comment', 'Das Erweitern war schwierig.');
     await p.screenshot({ path: out + `/3${i}-checked-${id}.png`, fullPage: true });

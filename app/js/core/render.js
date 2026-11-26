@@ -84,6 +84,9 @@
     return inp;
   }
 
+  /* Tausenderpunkt nach Kästchen j einer Ziffernfolge s (ab vier Stellen, wie im Fließtext) */
+  function thAt(s, j) { return s.length > 3 && j < s.length - 1 && (s.length - 1 - j) % 3 === 0; }
+
   /* Zeichnet Zeilen ins Raster. opts: {spec, maxCols, onEnter} -> {el, getRaw, disable, focusFirst, inputs} */
   MU.renderSheet = function (lines, opts) {
     opts = opts || {};
@@ -99,10 +102,11 @@
       line.forEach(function (it) {
         var j, s, w;
         if (it.t === 'n' || it.t === 'x' || it.t === 'u') {
-          charsOf(it.v).forEach(function (ch) { cell(grid, col++, row, it.t === 'u' ? 'unit' : it.t === 'x' ? 'var' : '', esc(ch).replace(/([²³])/, '<sup>$1</sup>'), two); });
+          var digits = it.t === 'n' && /^\d+$/.test(it.v);
+          charsOf(it.v).forEach(function (ch, k) { cell(grid, col++, row, (it.t === 'u' ? 'unit' : it.t === 'x' ? 'var' : '') + (digits && thAt(it.v, k) ? ' th' : ''), esc(ch).replace(/([²³])/, '<sup>$1</sup>'), two); });
         } else if (it.t === 'd') {
           var parts = it.v.split(',');
-          for (j = 0; j < parts[0].length; j++) cell(grid, col++, row, j === parts[0].length - 1 && parts[1] ? 'comma' : '', parts[0][j], two);
+          for (j = 0; j < parts[0].length; j++) cell(grid, col++, row, j === parts[0].length - 1 && parts[1] ? 'comma' : thAt(parts[0], j) ? 'th' : '', parts[0][j], two);
           for (j = 0; j < (parts[1] || '').length; j++) cell(grid, col++, row, '', parts[1][j], two);
         } else if (it.t === 'o') {
           cell(grid, col++, row, 'op', esc(it.v), two);

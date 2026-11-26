@@ -42,7 +42,7 @@
       <button class="btn quiet" type="button" id="b-skip">Überspringen</button>
     </div>
     <div id="t-after" hidden>
-      <details class="solution" id="t-solution"><summary>Lösungsweg ansehen</summary><div id="t-solution-body"></div></details>
+      <details class="solution" id="t-solution"><summary>Lösungsweg</summary><div id="t-solution-body"></div></details>
       <div class="rate" style="margin-top:14px">
         <span class="legend" id="lg-rate">Wie ist dir die Aufgabe gefallen?</span>
         <div class="chips" role="group" aria-labelledby="lg-rate" id="rate-chips">
@@ -50,7 +50,7 @@
           <button type="button" class="chip" data-v="mittel" aria-pressed="false">mittel</button>
           <button type="button" class="chip" data-v="schwer" aria-pressed="false">schwer</button>
         </div>
-        <div class="field"><label for="f-comment">Was ist dir schwergefallen? (freiwillig)</label><textarea id="f-comment" maxlength="300" rows="2"></textarea></div>
+        <div class="field" id="comment-field" hidden><label for="f-comment">Was ist dir schwergefallen? (freiwillig)</label><textarea id="f-comment" maxlength="300" rows="2"></textarea></div>
       </div>
       <div class="row" style="margin-top:14px"><button class="btn primary" type="button" id="b-next">Nächste Aufgabe</button></div>
     </div>
