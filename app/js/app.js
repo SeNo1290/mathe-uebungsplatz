@@ -175,8 +175,11 @@
     show('screen-end');
   }
   $('b-pdf').addEventListener('click', function () {
-    try { MU.saveReport(S); S.saved = true; $('e-saved').hidden = false; }
-    catch (err) { $('e-saved').hidden = false; $('e-saved').className = 'feedback bad'; $('e-saved').textContent = 'Der Bericht konnte nicht erstellt werden: ' + err.message; }
+    var box = $('e-saved'), okText = box.dataset.ok || (box.dataset.ok = box.textContent);
+    function ok() { S.saved = true; box.hidden = false; box.className = 'feedback ok'; box.textContent = okText; }
+    function fail(err) { box.hidden = false; box.className = 'feedback bad'; box.textContent = 'Der Bericht konnte nicht gespeichert werden: ' + ((err && err.message) || err); }
+    try { var r = MU.saveReport(S); if (r && typeof r.then === 'function') r.then(ok, fail); else ok(); }
+    catch (err) { fail(err); }
   });
   $('b-continue').addEventListener('click', function () { S.end = null; show('screen-task'); if (S.cur.done) nextTask(); });
   $('b-new').addEventListener('click', function () { if (S.saved) newRound(); else $('e-confirm').hidden = false; });

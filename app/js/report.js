@@ -84,6 +84,9 @@
       doc.text(pdfText('Mathe-Übungsplatz, Version ' + MU.CONFIG.version + '  ·  Seite ' + p + ' von ' + pages), M, 290);
     }
     var safe = String(S.name).replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_').slice(0, 20) || 'Bericht';
-    doc.save('Bericht_' + safe + '_' + start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + '.pdf');
+    var fileName = 'Bericht_' + safe + '_' + start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate()) + '.pdf';
+    // Eine eingebettete Umgebung (etwa die Vorschau in Claude) kann MU.saveFile bereitstellen; sonst normaler Download.
+    if (typeof MU.saveFile === 'function') return MU.saveFile(fileName, doc.output('blob'));
+    doc.save(fileName);
   };
 })();
