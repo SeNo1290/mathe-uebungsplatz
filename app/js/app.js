@@ -112,9 +112,9 @@
     var task = S.cur.task, spec = task.answer, res;
     res = spec.kind === 'choice' ? MU.checkAnswer(spec, { choice: S.cur.choice }) : MU.checkAnswer(spec, S.cur.view.getRaw());
     if (res.status === 'leer' || res.status === 'ungueltig') { msg(MU.rich(res.msg), 'warn'); return; }
-    finish(res.status, res.given, res.msg);
+    finish(res.status, res.given, res.msg, res);
   }
-  function finish(status, given, extra) {
+  function finish(status, given, extra, res) {
     var task = S.cur.task, spec = task.answer;
     S.cur.done = true; S.saved = false;
     if (S.cur.view) S.cur.view.disable();
@@ -137,7 +137,7 @@
       if (st.lines && st.lines.length) d.appendChild(MU.renderSheet(st.lines, { maxCols: maxCols() - 1 }).el);
       body.appendChild(d);
     });
-    S.cur.entry = { nr: S.log.length + 1, id: task.id, topic: task.topic.name, chapter: S.chapter.name, grade: task.topic.grade, status: status, tips: S.cur.tips, rating: '', comment: '', given: given || '', correct: right };
+    S.cur.entry = { nr: S.log.length + 1, id: task.id, topic: task.topic.name, chapter: S.chapter.name, grade: task.topic.grade, status: status, tips: S.cur.tips, rating: '', comment: '', given: given || '', correct: right, kind: spec.kind, topicKey: task.topic.key, pattern: MU.errorPattern(spec, res) };
     S.log.push(S.cur.entry);
     $('t-actions').hidden = true; $('t-after').hidden = false;
     $('t-solution').open = true;
@@ -169,9 +169,30 @@
     if (!S.log.length && !S.cur.done) { show('screen-start'); return; }
     S.end = new Date(); showEnd();
   });
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function dot(level) { return '<span class="dot ' + level + '" aria-hidden="true"></span>'; }
+  function analysisHTML(a) {
+    var h = '<h2>Das solltest du noch üben</h2>';
+    if (a.practice.length || a.patterns.length) {
+      h += '<ul class="practice">';
+      a.practice.forEach(function (p) { h += '<li>' + dot(p.kind === 'auffaellig' ? 'unsicher' : p.kind) + esc(p.text) + '</li>'; });
+      a.patterns.forEach(function (p) { h += '<li>' + dot('muster') + '<b>' + esc(p.name) + '</b> (' + p.count + '-mal): ' + esc(p.advice) + '</li>'; });
+      h += '</ul>';
+    } else if (a.topics.some(function (t) { return t.level !== 'wenig'; })) {
+      h += '<p class="small">Hier ist nichts auffällig. Gut gemacht!</p>';
+    } else {
+      h += '<p class="small">Für eine Einschätzung brauchst du mindestens ' + MU.RULES.minTasks + ' Aufgaben zu einem Thema.</p>';
+    }
+    if (a.strong.length) h += '<p class="small"><b>Das kannst du schon sicher:</b> ' + esc(a.strong.map(function (t) { return t.name; }).join(', ')) + '</p>';
+    h += '<details class="overview"><summary>Übersicht nach Themen</summary><div class="table-wrap"><table class="log"><tbody>';
+    a.topics.forEach(function (t) { h += '<tr><td>' + dot(t.level) + esc(MU.LEVELS[t.level].label) + '</td><td>' + esc(t.name) + '</td><td>' + esc(MU.groupFacts(t)) + '</td></tr>'; });
+    h += '</tbody></table></div></details>';
+    return h;
+  }
   function showEnd() {
     var n = S.log.length, ok = S.log.filter(function (e) { return e.status === 'richtig'; }).length, tips = S.log.reduce(function (a, e) { return a + e.tips; }, 0);
     $('e-stats').innerHTML = '<div class="stat"><b>' + n + '</b><span>Aufgaben</span></div><div class="stat"><b>' + ok + '</b><span>richtig</span></div><div class="stat"><b>' + tips + '</b><span>Tipps genutzt</span></div>';
+    $('e-analysis').innerHTML = analysisHTML(MU.analyze(S.log));
     var rows = '<thead><tr><th>Nr.</th><th>Thema</th><th>Ergebnis</th><th>Tipps</th><th>Einschätzung</th><th>Aufgaben-ID</th></tr></thead><tbody>';
     S.log.forEach(function (e) {
       var cls = e.status === 'richtig' ? 'ok' : e.status === 'falsch' ? 'bad' : e.status === 'uebersprungen' ? 'skip' : 'warn';

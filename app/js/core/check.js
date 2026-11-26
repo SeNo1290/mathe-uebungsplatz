@@ -35,7 +35,7 @@
       if (!d.ok) return { status: 'ungueltig', msg: d.msg };
       var v = F(parseInt(d.digits, 10)); if (neg) v = v.neg();
       if (neg && v.n === 0) return { status: 'ungueltig', msg: 'Null hat kein Vorzeichen.' };
-      return { status: v.eq(spec.value) ? 'richtig' : 'falsch', given: (neg ? '−' : '') + d.digits };
+      return { status: v.eq(spec.value) ? 'richtig' : 'falsch', given: (neg ? '−' : '') + d.digits, value: v };
     }
     if (spec.kind === 'dec') {
       var ip = readDigits(raw.a, false), dp = readDigits2(raw.b);
@@ -45,7 +45,7 @@
       if (ip.digits === '') return { status: 'ungueltig', msg: 'Vor dem Komma fehlt eine Ziffer. Schreibe zum Beispiel 0,5 statt ,5.' };
       var str = ip.digits + (dp.digits ? ',' + dp.digits : '');
       var dv = MU.fracFromDec(str); if (neg) dv = dv.neg();
-      return { status: dv.eq(spec.value) ? 'richtig' : 'falsch', given: (neg ? '−' : '') + str };
+      return { status: dv.eq(spec.value) ? 'richtig' : 'falsch', given: (neg ? '−' : '') + str, value: dv };
     }
     if (spec.kind === 'frac') {
       var w = readDigits(raw.a, false), z = readDigits(raw.b, false), n = readDigits(raw.c, false);
@@ -66,15 +66,15 @@
         if (w.digits !== '') { val = val.add(parseInt(w.digits, 10)); given = w.digits + ' ' + given; }
       }
       if (neg) { val = val.neg(); given = '−' + given; }
-      if (!val.eq(spec.value)) return { status: 'falsch', given: given };
+      if (!val.eq(spec.value)) return { status: 'falsch', given: given, value: val };
       // Wert stimmt, jetzt die Form prüfen
       if (z.digits !== '') {
         var zz = parseInt(z.digits, 10), nn = parseInt(n.digits, 10);
-        if (MU.gcd(zz, nn) !== 1) return { status: 'nicht-gekuerzt', given: given, msg: 'Der Wert stimmt, aber der Bruch ist noch nicht vollständig gekürzt.' };
-        if (w.digits !== '' && zz >= nn) return { status: 'falsch', given: given, msg: 'Bei einer gemischten Zahl muss der Bruchteil kleiner als 1 sein.' };
-        if (spec.mode === 'improper' && w.digits !== '') return { status: 'falsch', given: given, msg: 'Gefragt war ein unechter Bruch, keine gemischte Zahl.' };
+        if (MU.gcd(zz, nn) !== 1) return { status: 'nicht-gekuerzt', given: given, value: val, msg: 'Der Wert stimmt, aber der Bruch ist noch nicht vollständig gekürzt.' };
+        if (w.digits !== '' && zz >= nn) return { status: 'falsch', given: given, value: val, form: true, msg: 'Bei einer gemischten Zahl muss der Bruchteil kleiner als 1 sein.' };
+        if (spec.mode === 'improper' && w.digits !== '') return { status: 'falsch', given: given, value: val, form: true, msg: 'Gefragt war ein unechter Bruch, keine gemischte Zahl.' };
       }
-      return { status: 'richtig', given: given };
+      return { status: 'richtig', given: given, value: val };
     }
     throw new Error('Unbekannte Antwortart ' + spec.kind);
   };

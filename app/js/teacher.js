@@ -81,4 +81,34 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { select(); done(false); });
     else { select(); done(false); }
   });
+
+  /* Regeln der Kompetenzübersicht, erzeugt aus denselben Werten, mit denen der Bericht rechnet */
+  (function () {
+    var R = MU.RULES, P = R.points, el = document.getElementById('rules');
+    if (!el) return;
+    function n(x) { return String(x).replace('.', ','); }
+    function pct(x) { return Math.round(x * 100) + ' %'; }
+    var pat = Object.keys(MU.PATTERNS).map(function (k) { return '<li><b>' + MU.PATTERNS[k].name + ':</b> ' + MU.PATTERNS[k].rule + ' Übungshinweis im Bericht: „' + MU.PATTERNS[k].advice + '“</li>'; }).join('');
+    el.innerHTML =
+      '<p>Die App beurteilt nach festen Regeln, ohne KI. Jede Einstufung im Bericht lässt sich mit den Zahlen daneben und den Aufgaben-IDs nachprüfen. ' + MU.ANALYSIS_NOTE + '</p>' +
+      '<h3>1. Punkte pro Aufgabe</h3><ul>' +
+      '<li>richtig ohne Tipp: ' + n(P.ohneTipp) + '</li><li>richtig mit einem Tipp: ' + n(P.einTipp) + '</li><li>richtig mit zwei Tipps: ' + n(P.zweiTipps) + '</li>' +
+      '<li>Wert richtig, aber nicht vollständig gekürzt: ' + n(P.nichtGekuerzt) + '</li><li>falsch oder übersprungen: ' + n(P.falsch) + '</li>' +
+      '<li>Auswahlaufgaben (Multiple Choice) höchstens ' + n(P.choiceMax) + ', weil man raten kann</li></ul>' +
+      '<h3>2. Ampel je Thema und je Kapitel</h3><p>Die Punkte werden zusammengezählt und durch die Zahl der Aufgaben geteilt.</p><ul>' +
+      '<li><span class="dot sicher"></span><b>sicher:</b> mindestens ' + pct(R.sicher) + '</li>' +
+      '<li><span class="dot teilweise"></span><b>teilweise sicher:</b> ' + pct(R.teilweise) + ' bis unter ' + pct(R.sicher) + '</li>' +
+      '<li><span class="dot unsicher"></span><b>noch unsicher:</b> unter ' + pct(R.teilweise) + '</li>' +
+      '<li><span class="dot wenig"></span><b>zu wenig Aufgaben:</b> weniger als ' + R.minTasks + ' Aufgaben, keine Einstufung</li></ul>' +
+      '<h3>3. „Das sollte noch geübt werden“</h3><p>Diese Liste steht oben im Bericht. Sie enthält, in dieser Reihenfolge:</p><ul>' +
+      '<li>alle Themen mit „noch unsicher“ (Hinweis: Grundlagen wiederholen)</li>' +
+      '<li>Themen mit weniger als ' + R.minTasks + ' Aufgaben, wenn mindestens ' + R.hintMinWrong + ' Aufgaben und mindestens die Hälfte davon 0 Punkte brachten (Hinweis: auffällig, mehr Aufgaben üben)</li>' +
+      '<li>alle Themen mit „teilweise sicher“ (Hinweis: weiter üben)</li>' +
+      '<li>die häufigsten Fehlermuster, höchstens ' + R.patternMax + ', jeweils mit den Aufgaben-IDs als Beleg</li></ul>' +
+      '<h3>4. Fehlermuster</h3><p>Jede falsche Eingabe wird mit der richtigen Lösung verglichen. Ein Muster erscheint im Bericht erst, wenn es mindestens ' + R.patternMin + '-mal vorkommt. Die Muster sind Vermutungen über die Ursache, denn den Rechenweg im Heft sieht die App nicht.</p><ul>' + pat + '</ul>' +
+      '<h3>5. Selbsteinschätzung</h3><ul>' +
+      '<li>Mindestens ' + R.selfMin + '-mal „leicht“ angekreuzt, aber falsch gelöst oder übersprungen: „schätzt sich eher zu gut ein“</li>' +
+      '<li>Mindestens ' + R.selfMin + '-mal „schwer“ angekreuzt, aber ohne Tipp richtig gelöst: „traut sich eher zu wenig zu“</li></ul>' +
+      '<p>Die Grenzwerte sind pädagogische Festlegungen dieser App und stammen nicht aus einer Studie. Bei wenigen Aufgaben kann schon ein Flüchtigkeitsfehler die Einstufung verändern.</p>';
+  })();
 })();
