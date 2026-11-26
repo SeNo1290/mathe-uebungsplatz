@@ -175,7 +175,16 @@
     var k = MU.kidView(a), h = '<h2>Dein Lernstand</h2>';
     function list(items) { return '<ul class="practice">' + items.join('') + '</ul>'; }
     if (k.strong.length) h += '<h3>Das kannst du schon</h3>' + list(k.strong.map(function (n) { return '<li>' + dot('sicher') + '<span>' + esc(n) + '</span></li>'; }));
-    if (k.next.length) h += '<h3>Das übst du als Nächstes</h3>' + list(k.next.map(function (x) { return '<li>' + dot(x.level) + '<span><b>' + esc(x.name) + ':</b> ' + esc(x.text) + '</span></li>'; }));
+    function links(ls) {
+      if (!ls.length) return '';
+      return '<span class="links">' + ls.map(function (l) {
+        return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + (l.kind === 'video' ? 'Video: ' + esc(l.title) : 'Erklärseite bei Serlo') + '</a>';
+      }).join('') + '</span>';
+    }
+    if (k.next.length) {
+      h += '<h3>Das übst du als Nächstes</h3>' + list(k.next.map(function (x) { return '<li>' + dot(x.level) + '<span><b>' + esc(x.name) + ':</b> ' + esc(x.text) + links(x.links) + '</span></li>'; }));
+      if (k.next.some(function (x) { return x.links.length; })) h += '<p class="small">Die Links öffnen fremde Seiten in einem neuen Fenster. Die Videos liegen auf YouTube, dort läuft auch Werbung.</p>';
+    }
     if (k.tips.length || k.self.length) h += '<h3>Tipps für dich</h3>' + list(k.tips.concat(k.self).map(function (t) { return '<li>' + dot('muster') + '<span>' + esc(t) + '</span></li>'; }));
     if (k.few.length) h += '<p class="small">Dazu hast du noch zu wenige Aufgaben gemacht, um es einzuschätzen: ' + esc(k.few.join(', ')) + '. Ab ' + MU.RULES.minTasks + ' Aufgaben pro Thema gibt es eine Einschätzung.</p>';
     if (!k.strong.length && !k.next.length && !k.few.length) h += '<p class="small">Noch keine Einschätzung möglich.</p>';

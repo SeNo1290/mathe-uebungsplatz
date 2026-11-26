@@ -111,4 +111,20 @@
       '<li>Mindestens ' + R.selfMin + '-mal „schwer“ angekreuzt, aber ohne Tipp richtig gelöst: „traut sich eher zu wenig zu“</li></ul>' +
       '<p>Die Grenzwerte sind pädagogische Festlegungen dieser App und stammen nicht aus einer Studie. Bei wenigen Aufgaben kann schon ein Flüchtigkeitsfehler die Einstufung verändern.</p>';
   })();
+
+  /* Liste aller Erklärlinks */
+  (function () {
+    var box = document.getElementById('link-list'); if (!box || !MU.LINKS) return;
+    document.getElementById('links-date').textContent = MU.LINKS_CHECKED;
+    MU.topics.forEach(function (t) {
+      var ls = MU.LINKS[t.key] || [], d = document.createElement('div');
+      var h = document.createElement('b'); h.textContent = 'Klasse ' + t.grade + ': ' + t.name; d.appendChild(h);
+      if (!ls.length) { var n = document.createElement('span'); n.className = 'small'; n.textContent = 'noch kein geprüfter Link'; d.appendChild(n); }
+      ls.forEach(function (l) {
+        var a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = (l.kind === 'video' ? 'Video: ' + l.title + ' (Lehrerschmidt)' : 'Erklärseite bei Serlo'); d.appendChild(a);
+      });
+      box.appendChild(d);
+    });
+  })();
 })();

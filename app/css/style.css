@@ -135,6 +135,10 @@ a { color: var(--ink); }
 .practice .dot { margin-right: 0; }
 .dot.sicher { background: #1f7a4a; } .dot.teilweise { background: #c48600; } .dot.unsicher { background: #be2d28; } .dot.muster { background: #1d3f8f; border-radius: 2px; }
 .overview summary { cursor: pointer; font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 3px; font-size: .92rem; }
+.links a { color: var(--accent, #1d3f8f); }
+.link-list { display: flex; flex-direction: column; gap: 10px; }
+.link-list div { display: flex; flex-direction: column; gap: 2px; }
 .feedback.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-line); }
 .feedback.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-line); }
 .feedback.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }

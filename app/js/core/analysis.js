@@ -146,7 +146,7 @@
   };
   MU.kidView = function (a) {
     var next = a.practice.map(function (p) {
-      return { level: p.kind === 'auffaellig' ? 'unsicher' : p.kind, name: p.topic.name,
+      return { level: p.kind === 'auffaellig' ? 'unsicher' : p.kind, name: p.topic.name, links: (MU.LINKS && MU.LINKS[p.topic.key]) || [],
         text: p.kind === 'unsicher' ? 'Schau dir die Grundlagen noch einmal an, zum Beispiel mit dem Lösungsweg und den Tipps.' :
           p.kind === 'teilweise' ? 'Übe noch ein paar Aufgaben, dann sitzt es.' : 'Hier gab es einige Fehler. Mach dazu noch mehr Aufgaben.' };
     });

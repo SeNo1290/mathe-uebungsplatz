@@ -42,6 +42,19 @@
     </section>
 
     <section class="card">
+      <h2>Erklärlinks zu den Themen</h2>
+      <div class="prose">
+        <p>Bei Themen, die ein Kind noch üben sollte, zeigen „Mein Lernstand“ und das Ende der Runde passende Erklärungen an. Es sind nur Links. Fremde Inhalte werden nicht in die App eingebettet, und es werden keine Daten an diese Seiten übertragen, bevor jemand einen Link antippt.</p>
+        <ul>
+          <li><b>Videos von Lehrerschmidt</b> (YouTube): Bei jedem Video wurde geprüft, dass es vom Kanal Lehrerschmidt stammt und zum Thema passt. YouTube zeigt Werbung und weitere Videos an.</li>
+          <li><b>Erklärseiten von Serlo</b> (de.serlo.org): gemeinnützig, kostenlos und werbefrei.</li>
+        </ul>
+        <p>Stand der Prüfung: <span id="links-date"></span>. Videos können gelöscht oder verschoben werden. Einen defekten oder unpassenden Link melden Sie bitte über das Feedback-Formular unten.</p>
+      </div>
+      <details class="overview"><summary>Alle Links ansehen</summary><div class="link-list" id="link-list"></div></details>
+    </section>
+
+    <section class="card">
       <h2>Aufgabe über die ID ansehen</h2>
       <p class="small">Hilfreich zum Besprechen im Unterricht oder wenn Ihnen ein Fehler auffällt.</p>
       <form class="form" id="id-form" novalidate>
@@ -93,6 +106,7 @@
 <script src="js/core/base.js"></script>
 <script src="js/core/check.js"></script>
 <script src="js/core/analysis.js"></script>
+<script src="js/links.js"></script>
 <script src="js/core/render.js"></script>
 <script src="js/topics/k5.js"></script>
 <script src="js/topics/k6.js"></script>
