@@ -15,5 +15,5 @@ Testversion: https://seno1290.github.io/mathe-uebungsplatz/ (Übersicht aller Le
 - `tools/`: Browser-Durchläufe für Tests (Playwright)
 
 ## Vor dem Veröffentlichen ersetzen
-- `app/js/config.js`: Feedback-Mailadresse und Prüfwert des Zugangsworts (Platzhalter-Wort: Uebungsplatz)
+- `app/js/config.js`: Feedback-Mailadresse (Platzhalter). Der Prüfwert des Zugangsworts ist gesetzt; das Wort selbst steht nirgends im Code.
 - `app/impressum.html`: Impressum und Hosting-Angaben
